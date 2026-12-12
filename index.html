@@ -29,6 +29,7 @@
   .keyline { box-shadow: 2px 2px 0 0 rgba(15, 23, 42, .06); }
   input[type=checkbox] { width: 14px; height: 14px; border-color: #94a3b8; color: #2563eb; }
   input:focus, select:focus, textarea:focus { outline: 1px solid #2563eb; outline-offset: 0; box-shadow: none !important; border-color: #2563eb !important; }
+  select:not([multiple]) { padding-top: 0 !important; padding-bottom: 0 !important; padding-left: 0.5rem !important; padding-right: 1.75rem !important; background-position: right 0.35rem center !important; line-height: 1.25 !important; }
   button:focus-visible, a:focus-visible { outline: 2px solid #2563eb; outline-offset: 1px; }
   .bar { height: 2px; background: linear-gradient(90deg, transparent, #2563eb, transparent); background-size: 200% 100%; animation: bar 1s linear infinite; }
   @keyframes bar { from { background-position: 200% 0; } to { background-position: -200% 0; } }
@@ -58,7 +59,7 @@
         </a>
         <div class="h-7 w-px bg-slate-300 hidden sm:block shrink-0"></div>
         <div class="min-w-0">
-          <h1 id="hdr-title" class="text-sm sm:text-base font-bold leading-tight truncate text-slate-900">Data Peserta Pelatihan</h1>
+          <h1 id="hdr-title" class="text-sm sm:text-base font-bold leading-tight truncate text-slate-900">Data Induksi Karyawan Site PANI GOLD MINE</h1>
           <p id="hdr-sub" class="text-[10px] sm:text-[11px] text-slate-500 truncate">Portal Pelatihan &amp; Induksi OHS</p>
         </div>
       </div>
@@ -69,9 +70,10 @@
       </div>
     </div>
     <nav class="flex items-center gap-7 -mb-px" aria-label="Halaman">
-      <button type="button" data-tab="peserta" class="tab-btn pb-2.5 px-1 border-b-2 font-semibold text-xs">Data Peserta Pelatihan</button>
+      <button type="button" data-tab="peserta" class="tab-btn pb-2.5 px-1 border-b-2 font-semibold text-xs">Data Induksi Karyawan Site PANI GOLD MINE</button>
       <button type="button" data-tab="tna" class="tab-btn pb-2.5 px-1 border-b-2 font-semibold text-xs">Training Need Analysis (TNA)</button>
-      <button type="button" data-tab="realtime" class="tab-btn pb-2.5 px-1 border-b-2 font-semibold text-xs">Real Time Data</button>
+      <button type="button" data-tab="realtime" class="tab-btn pb-2.5 px-1 border-b-2 font-semibold text-xs">Real Time Data Site PANI GOLD MINE</button>
+      <button type="button" data-tab="dashboard" class="tab-btn pb-2.5 px-1 border-b-2 font-semibold text-xs inline-flex items-center gap-1"><span class="material-symbols-outlined" style="font-size:14px">monitoring</span>Dashboard</button>
     </nav>
   </div>
   <div id="loadbar" class="h-0.5 w-full"></div>
@@ -94,6 +96,7 @@
         <select id="p-company" class="h-8 px-2 bg-slate-50 border border-slate-300 hover:border-slate-400 focus:bg-white text-xs max-w-[180px] truncate"><option value="">Semua perusahaan</option></select>
         <select id="p-trainer" class="h-8 px-2 bg-slate-50 border border-slate-300 hover:border-slate-400 focus:bg-white text-xs max-w-[160px] truncate"><option value="">Semua trainer</option></select>
         <select id="p-course" class="h-8 px-2 bg-slate-50 border border-slate-300 hover:border-slate-400 focus:bg-white text-xs max-w-[180px] truncate"><option value="">Semua pelatihan</option></select>
+        <select id="p-source" class="h-8 px-2 bg-slate-50 border border-slate-300 hover:border-slate-400 focus:bg-white text-xs max-w-[170px] truncate"><option value="">Semua sumber data</option></select>
         <div class="flex items-center h-8 border border-slate-300 bg-slate-50 hover:border-slate-400 px-2 gap-1.5 text-slate-600 transition-colors">
           <span class="material-symbols-outlined text-slate-400" style="font-size:15px">calendar_today</span>
           <input id="p-from" type="date" title="Tanggal training dari" class="h-6 px-1 text-xs bg-transparent border-0 num">
@@ -249,7 +252,106 @@
     <!-- Tabel Real Time Data -->
     <div class="bg-white border border-slate-300 keyline flex flex-col">
       <div id="r-table" class="scroll-x overflow-y-auto max-h-[calc(100vh-270px)]"></div>
-      <div id="r-foot" class="p-2 sm:p-2.5 border-t border-slate-300 bg-slate-50 flex flex-wrap items-center justify-between gap-2 text-xs"></div>
+      <div id="r-foot" class="border-t border-slate-200 px-3 py-2 flex flex-wrap items-center justify-between gap-3 text-slate-600 bg-slate-50/70 text-xs"></div>
+    </div>
+  </section>
+
+  <!-- ===================== HALAMAN DASHBOARD ===================== -->
+  <section id="view-dashboard" class="hidden flex flex-col gap-2.5">
+    <!-- KPI Ringkasan -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-2">
+      <div class="bg-white border border-slate-300 p-2.5 keyline">
+        <div class="text-[10px] uppercase font-bold text-slate-500 tracking-wider">Total Peserta (Terfilter)</div>
+        <div id="d-stat-total" class="text-lg font-bold num text-slate-900 mt-0.5">0</div>
+        <div id="d-stat-datesub" class="text-[11px] text-slate-500 mt-0.5 truncate">—</div>
+      </div>
+      <div class="bg-white border border-slate-300 p-2.5 keyline">
+        <div class="text-[10px] uppercase font-bold text-slate-500 tracking-wider">Periode Aktif &amp; Rata-rata</div>
+        <div class="flex items-baseline gap-1.5 mt-0.5">
+          <span id="d-stat-periods" class="text-lg font-bold num text-blue-700">0</span>
+          <span id="d-stat-avg" class="text-xs num text-slate-600 font-semibold">(0 / periode)</span>
+        </div>
+        <div id="d-stat-granlabel" class="text-[11px] text-slate-500 mt-0.5 truncate">—</div>
+      </div>
+      <div class="bg-white border border-slate-300 p-2.5 keyline">
+        <div class="text-[10px] uppercase font-bold text-slate-500 tracking-wider">Puncak Tertinggi</div>
+        <div id="d-stat-peak" class="text-lg font-bold num text-emerald-700 mt-0.5">0</div>
+        <div id="d-stat-peaklabel" class="text-[11px] text-slate-500 mt-0.5 truncate">—</div>
+      </div>
+      <div class="bg-white border border-slate-300 p-2.5 keyline">
+        <div class="text-[10px] uppercase font-bold text-slate-500 tracking-wider">Jenis Induksi / Pelatihan</div>
+        <div id="d-stat-courses" class="text-lg font-bold num text-slate-900 mt-0.5">0</div>
+        <div id="d-stat-topcourse" class="text-[11px] text-slate-500 mt-0.5 truncate">—</div>
+      </div>
+    </div>
+
+    <!-- Filter & Pengaturan Time-Series -->
+    <div class="bg-white border border-slate-300 p-2.5 sm:p-3 keyline flex flex-col gap-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-200">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Kelompok Waktu:</span>
+          <div id="d-gran" class="inline-flex items-center gap-1"></div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="inline-flex items-center gap-1.5 h-7 px-2.5 bg-slate-50 border border-slate-300 text-xs font-medium text-slate-700 cursor-pointer select-none" title="Gabungkan baris duplikat (orang, tanggal, dan nama induksi yang sama hanya dihitung 1)">
+            <input id="d-dedup" type="checkbox" checked>
+            <span>Duplikat dihitung 1</span>
+          </label>
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Grafik:</span>
+          <div id="d-charttype" class="inline-flex items-center gap-1"></div>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <select id="d-source" class="h-8 bg-slate-50 border border-slate-300 hover:border-slate-400 focus:bg-white text-xs max-w-[180px] truncate"><option value="">Semua sumber data</option></select>
+        <select id="d-company" class="h-8 bg-slate-50 border border-slate-300 hover:border-slate-400 focus:bg-white text-xs max-w-[180px] truncate"><option value="">Semua perusahaan</option></select>
+        <select id="d-course" class="h-8 bg-slate-50 border border-slate-300 hover:border-slate-400 focus:bg-white text-xs max-w-[200px] truncate"><option value="">Semua nama induksi</option></select>
+        <div class="flex items-center h-8 border border-slate-300 bg-slate-50 hover:border-slate-400 px-2 gap-1.5 text-slate-600 transition-colors">
+          <span class="material-symbols-outlined text-slate-400" style="font-size:15px">calendar_today</span>
+          <input id="d-from" type="date" title="Tanggal mulai" class="h-6 px-1 text-xs bg-transparent border-0 num">
+          <span class="text-slate-400">–</span>
+          <input id="d-to" type="date" title="Tanggal selesai" class="h-6 px-1 text-xs bg-transparent border-0 num">
+        </div>
+        <div id="d-quick" class="flex flex-wrap items-center gap-1"></div>
+        <button type="button" data-act="d-reset" class="h-8 px-2.5 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-medium flex items-center gap-1 transition-colors ml-auto" title="Kembalikan filter dashboard"><span class="material-symbols-outlined" style="font-size:15px">restart_alt</span>Reset</button>
+      </div>
+    </div>
+
+    <!-- Grafik Time-Series -->
+    <div id="d-chart-wrap" class="bg-white border border-slate-300 keyline relative">
+      <div class="px-3 py-2 border-b border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span id="d-chart-title" class="font-bold text-slate-900">Time-Series Peserta Induksi</span>
+          <span id="d-selpill" class="hidden inline-flex items-center gap-1 px-2 py-0.5 bg-blue-50 border border-blue-200 text-blue-700 text-[11px] font-semibold"></span>
+        </div>
+        <span class="text-[11px] text-slate-500">Arahkan kursor untuk ringkasan • Klik periode untuk fokus detail nama induksi</span>
+      </div>
+      <div id="d-chart" class="p-3 scroll-x"></div>
+      <div id="d-tip" class="hidden pointer-events-none absolute z-20 bg-slate-900 text-white px-2.5 py-2 text-[11px] border border-slate-700 shadow-lg max-w-xs"></div>
+    </div>
+
+    <!-- Detail: Rincian Nama Induksi & Tabel Periode -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5">
+      <div class="lg:col-span-5 bg-white border border-slate-300 keyline flex flex-col overflow-hidden">
+        <div class="px-3 py-2 border-b border-slate-200 bg-slate-50/70 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="font-bold text-slate-900 truncate">Detail Nama Induksi / Pelatihan</div>
+            <div id="d-courses-sub" class="text-[11px] text-slate-500 truncate">Semua periode terfilter</div>
+          </div>
+          <button type="button" id="d-clear-sel" data-act="d-clear-sel" class="hidden h-6 px-2 bg-white border border-slate-300 hover:bg-slate-100 text-[11px] font-semibold text-blue-700 shrink-0">Semua periode</button>
+        </div>
+        <div id="d-courses" class="scroll-x max-h-[420px] overflow-y-auto"></div>
+      </div>
+
+      <div class="lg:col-span-7 bg-white border border-slate-300 keyline flex flex-col overflow-hidden">
+        <div class="px-3 py-2 border-b border-slate-200 bg-slate-50/70 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="font-bold text-slate-900 truncate">Rincian per Periode &amp; Nama Induksi</div>
+            <div id="d-periods-sub" class="text-[11px] text-slate-500 truncate">Klik baris periode untuk melihat rincian di sebelah kiri</div>
+          </div>
+          <button type="button" data-act="d-sortdir" id="d-sortdir" class="h-6 px-2 bg-white border border-slate-300 hover:bg-slate-100 text-[11px] font-semibold text-slate-700 inline-flex items-center gap-1 shrink-0"></button>
+        </div>
+        <div id="d-periods" class="scroll-x max-h-[420px] overflow-y-auto"></div>
+      </div>
     </div>
   </section>
 </main>
@@ -303,6 +405,7 @@ const todayIso = () => isoOf(new Date());
 const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
 const fmtDate = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? m[3] + ' ' + MONTHS[+m[2] - 1] + ' ' + m[1] : ''; };
 const dmy = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? m[3] + '/' + m[2] + '/' + m[1] : ''; };
+const fmtNum = n => Number(n || 0).toLocaleString('id-ID');
 const rupiah = n => (n == null || n === '' || isNaN(n)) ? '—' : 'Rp ' + Number(n).toLocaleString('id-ID');
 const uniq = arr => Array.from(new Set(arr.filter(Boolean)));
 const sortedUniq = arr => uniq(arr).sort((a, b) => a.localeCompare(b, 'id'));
@@ -316,9 +419,10 @@ const cfg = () => ({ url: (LS.get('portal.apiUrl') || API_URL).trim() });
 const S = {
   tab: 'peserta', demo: false, loading: false, synced: null,
   peserta: [], tna: [], realtime: [],
-  p: { search: '', company: '', trainer: '', course: '', from: '', to: '', quick: 'all', flag: '', sort: { key: 'tanggal', dir: 'desc' }, page: 1, per: 25, sel: new Set() },
+  p: { search: '', company: '', trainer: '', course: '', source: '', from: '', to: '', quick: 'all', flag: '', sort: { key: 'tanggal', dir: 'desc' }, page: 1, per: 25, sel: new Set() },
   t: { mode: 'individu', search: '', dept: '', status: '', preset: '', sort: { key: 'gap', dir: 'asc' }, page: 1, per: 25, sel: new Set(), agg: [] },
-  r: { search: '', status: '', modul: '', company: '', from: '', to: '', quick: 'all', sort: { key: 'tanggal', dir: 'desc' }, page: 1, per: 25, sel: new Set() }
+  r: { search: '', status: '', modul: '', company: '', from: '', to: '', quick: 'all', sort: { key: 'tanggal', dir: 'desc' }, page: 1, per: 25, sel: new Set() },
+  d: { gran: 'month', chart: 'bar', dedup: true, source: '', company: '', course: '', from: '', to: '', quick: 'all', selected: '', sortDir: 'desc', agg: null }
 };
 
 /* ---------- API ke Google Apps Script ---------- */
@@ -351,7 +455,8 @@ function demoInit() {
   DEMO.p = names.map((n, i) => ({
     timestamp: '', nik: i === 3 ? '' : (i % 2 ? 'DEMO-26' + pad2(i) + '0' : 'SMP-26' + pad2(i) + '0'),
     nama: n, company: i === 5 ? '' : comps[i % 3], trainer: trainers[i % 3],
-    tanggal: isoOf(addDays(now, -i * 3)), tanggalRaw: '', pelatihan: i % 4 === 0 ? 'Induksi Area Specific' : ''
+    tanggal: isoOf(addDays(now, -i * 3)), tanggalRaw: '', pelatihan: i % 4 === 0 ? 'Induksi Area Specific' : '',
+    sumber: i % 3 === 0 ? 'Data Manual' : 'REAL TIME DATA'
   }));
   DEMO.p.push(Object.assign({}, DEMO.p[1]));
   DEMO.t = [
@@ -369,14 +474,14 @@ function demoApi(action, payload) {
   });
 }
 function demoSnapP() {
-  return DEMO.p.map((r, i) => Object.assign({}, r, { row: i + 2, fp: [r.nik, r.nama, r.company, r.trainer, r.tanggal, r.pelatihan].join('|') }));
+  return DEMO.p.map((r, i) => Object.assign({}, r, { row: i + 2, editable: r.sumber === 'Data Manual', fp: 'M:' + (i + 2) + ':' + [r.nik, r.nama, r.company, r.trainer, r.tanggal, r.pelatihan].join('|') }));
 }
 function demoSnapT() { return DEMO.t.map((r, i) => Object.assign({}, r, { row: i + 2 })); }
 function demoRun(action, p) {
   const d = p.data || {};
   switch (action) {
     case 'bootstrap': return { peserta: demoSnapP(), tna: demoSnapT(), meta: {} };
-    case 'peserta.add': DEMO.p.push({ timestamp: new Date().toISOString().slice(0, 16).replace('T', ' '), nik: d.nik || '', nama: d.nama, company: d.company || '', trainer: d.trainer || '', tanggal: d.tanggal, tanggalRaw: '', pelatihan: d.pelatihan || '' }); return { peserta: demoSnapP() };
+    case 'peserta.add': DEMO.p.push({ timestamp: new Date().toISOString().slice(0, 16).replace('T', ' '), nik: d.nik || '', nama: d.nama, company: d.company || '', trainer: d.trainer || '', tanggal: d.tanggal, tanggalRaw: '', pelatihan: d.pelatihan || '', sumber: 'Data Manual' }); return { peserta: demoSnapP() };
     case 'peserta.update': { const r = DEMO.p[d.row - 2]; if (!r) throw new Error('Baris tidak ditemukan.'); Object.assign(r, { nik: d.nik || '', nama: d.nama, company: d.company || '', trainer: d.trainer || '', tanggal: d.tanggal, tanggalRaw: '', pelatihan: d.pelatihan || '' }); return { peserta: demoSnapP() }; }
     case 'peserta.delete': DEMO.p.splice(d.row - 2, 1); return { peserta: demoSnapP() };
     case 'tna.add': DEMO.t.push(Object.assign({ id: 'TNA-DEMO' + Math.random().toString(16).slice(2, 6).toUpperCase(), timestamp: '', updated: '' }, d, { gap: Math.min(0, d.level - d.target) })); return { tna: demoSnapT() };
@@ -399,7 +504,7 @@ function prep() {
     r._noid = !r.nik;
     r._nocomp = !r.company;
     r._baddate = !r.tanggal;
-    r._hay = [r.nik, r.nama, r.company, r.trainer, r.pelatihan].join(' ').toLowerCase();
+    r._hay = [r.nik, r.nama, r.company, r.trainer, r.pelatihan, r.sumber].join(' ').toLowerCase();
   });
   S.tna.forEach(r => {
     r._hay = [r.nik, r.nama, r.dept, r.jabatan, r.rekomendasi, r.id].join(' ').toLowerCase();
@@ -428,7 +533,10 @@ function fillFilters() {
   const courses = sortedUniq(S.peserta.map(r => r.pelatihan));
   fillSelect($('#p-course'), courses, courses.length ? 'Semua pelatihan' : 'Belum ada nama pelatihan');
   $('#p-course').disabled = !courses.length;
-  S.p.company = $('#p-company').value; S.p.trainer = $('#p-trainer').value; S.p.course = $('#p-course').value;
+  const sources = sortedUniq(S.peserta.map(r => r.sumber));
+  fillSelect($('#p-source'), sources, 'Semua sumber data');
+  $('#p-source').disabled = !sources.length;
+  S.p.company = $('#p-company').value; S.p.trainer = $('#p-trainer').value; S.p.course = $('#p-course').value; S.p.source = $('#p-source').value;
   fillSelect($('#t-dept'), sortedUniq(DEPT_DEFAULT.concat(S.tna.map(r => r.dept))), 'Semua departemen');
   S.t.dept = $('#t-dept').value;
 
@@ -437,6 +545,14 @@ function fillFilters() {
     fillSelect($('#r-company'), sortedUniq(S.realtime.map(r => r.company)), 'Semua perusahaan');
     S.r.modul = $('#r-modul').value;
     S.r.company = $('#r-company').value;
+  }
+  if ($('#d-source')) {
+    fillSelect($('#d-source'), sources, 'Semua sumber data');
+    $('#d-source').disabled = !sources.length;
+    fillSelect($('#d-company'), sortedUniq(S.peserta.map(r => r.company)), 'Semua perusahaan');
+    fillSelect($('#d-course'), courses, courses.length ? 'Semua nama induksi' : 'Belum ada nama induksi');
+    $('#d-course').disabled = !courses.length;
+    S.d.source = $('#d-source').value; S.d.company = $('#d-company').value; S.d.course = $('#d-course').value;
   }
 }
 
@@ -475,11 +591,10 @@ const CACHE_KEYS = {
 };
 
 function saveCache() {
-  try {
-    localStorage.setItem(CACHE_KEYS.peserta, JSON.stringify(S.peserta));
-    localStorage.setItem(CACHE_KEYS.tna, JSON.stringify(S.tna));
-    localStorage.setItem(CACHE_KEYS.realtime, JSON.stringify(S.realtime));
-  } catch (e) { /* jika kuota localStorage penuh, abaikan */ }
+  try { localStorage.setItem(CACHE_KEYS.tna, JSON.stringify(S.tna)); } catch (e) { /* abaikan */ }
+  try { localStorage.setItem(CACHE_KEYS.realtime, JSON.stringify(S.realtime)); } catch (e) { /* abaikan */ }
+  try { localStorage.setItem(CACHE_KEYS.peserta, JSON.stringify(S.peserta)); }
+  catch (e) { try { localStorage.removeItem(CACHE_KEYS.peserta); } catch (_) { /* kuota penuh */ } }
 }
 
 function loadCache() {
@@ -508,6 +623,26 @@ function loadCache() {
   return false;
 }
 
+function parseGvizDate(cell, rawText) {
+  const validIso = (y, m, d) => {
+    if (m < 1 || m > 12 || d < 1 || d > 31) return '';
+    const dt = new Date(Date.UTC(y, m - 1, d));
+    if (dt.getUTCFullYear() !== y || dt.getUTCMonth() + 1 !== m || dt.getUTCDate() !== d) return '';
+    return y + '-' + pad2(m) + '-' + pad2(d);
+  };
+  if (cell && typeof cell.v === 'string') {
+    const dm = /^Date\((\d+),(\d+),(\d+)/.exec(cell.v);
+    if (dm) return validIso(+dm[1], +dm[2] + 1, +dm[3]);
+  }
+  const s = String(rawText || '').trim();
+  if (!s) return '';
+  let m = /^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})(?:\s+.*)?$/.exec(s);
+  if (m) return validIso(+m[3], +m[2], +m[1]);
+  m = /^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})(?:[T\s].*)?$/.exec(s);
+  if (m) return validIso(+m[1], +m[2], +m[3]);
+  return '';
+}
+
 let gvizLoading = false;
 function loadRealtimeGviz() {
   if (gvizLoading) return;
@@ -523,11 +658,7 @@ function loadRealtimeGviz() {
           return c[i].f != null ? String(c[i].f).trim() : (c[i].v != null ? String(c[i].v).trim() : '');
         };
         const rawTgl = g(16);
-        let isoDate = '';
-        if (rawTgl) {
-          const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(rawTgl);
-          if (m) isoDate = m[3] + '-' + pad2(m[1]) + '-' + pad2(m[2]);
-        }
+        const isoDate = parseGvizDate(c[16], rawTgl);
         return {
           idUjian: g(0),
           timestamp: g(1),
@@ -634,12 +765,18 @@ function tnaOf(nik, nama) {
 /* =====================================================================
  *  TAMPILAN BERSAMA: sortir, pager
  * ===================================================================== */
+const COLLATOR = (typeof Intl !== 'undefined' && Intl.Collator) ? new Intl.Collator('id', { numeric: true, sensitivity: 'base' }) : null;
 function cmp(a, b, dir) {
   const ea = a === '' || a == null, eb = b === '' || b == null;
   if (ea && eb) return 0;
   if (ea) return 1;          // kosong selalu di bawah
   if (eb) return -1;
-  const r = (typeof a === 'number' && typeof b === 'number') ? a - b : String(a).localeCompare(String(b), 'id', { numeric: true });
+  let r;
+  if (typeof a === 'number' && typeof b === 'number') r = a - b;
+  else {
+    const sa = String(a), sb = String(b);
+    r = COLLATOR ? COLLATOR.compare(sa, sb) : sa.localeCompare(sb, 'id', { numeric: true });
+  }
   return dir === 'asc' ? r : -r;
 }
 function sortRows(rows, sort) {
@@ -668,20 +805,20 @@ function pagerHtml(scope, total, page, per) {
     if (page < pages - 2) items.push('…');
     items.push(pages);
   }
-  const b = 'px-2.5 h-6 border-r border-slate-300 text-xs ';
-  return '<div class="flex items-center border border-slate-300 bg-white">' +
-    '<button type="button" data-pg="' + (page - 1) + '" data-scope="' + scope + '" class="' + b + 'hover:bg-slate-100 disabled:opacity-30 disabled:hover:bg-white flex items-center gap-0.5" ' + (page <= 1 ? 'disabled' : '') + '><span class="material-symbols-outlined" style="font-size:14px">chevron_left</span>Sebelumnya</button>' +
+  const b = 'px-2.5 h-6 border-r border-slate-300 text-xs leading-none inline-flex items-center justify-center ';
+  return '<div class="inline-flex items-center border border-slate-300 bg-white shrink-0">' +
+    '<button type="button" data-pg="' + (page - 1) + '" data-scope="' + scope + '" class="' + b + 'hover:bg-slate-100 disabled:opacity-30 disabled:hover:bg-white gap-0.5" ' + (page <= 1 ? 'disabled' : '') + '><span class="material-symbols-outlined" style="font-size:14px">chevron_left</span>Sebelumnya</button>' +
     items.map(i => i === '…'
-      ? '<span class="' + b + 'text-slate-400 inline-flex items-center justify-center min-w-[24px]">…</span>'
-      : '<button type="button" data-pg="' + i + '" data-scope="' + scope + '" class="' + b + 'num min-w-[26px] text-center ' + (i === page ? 'bg-blue-600 text-white font-bold' : 'hover:bg-slate-100 text-slate-700') + '" ' + (i === page ? 'aria-current="page"' : '') + '>' + i + '</button>').join('') +
-    '<button type="button" data-pg="' + (page + 1) + '" data-scope="' + scope + '" class="px-2.5 h-6 text-xs hover:bg-slate-100 disabled:opacity-30 disabled:hover:bg-white flex items-center gap-0.5" ' + (page >= pages ? 'disabled' : '') + '>Berikutnya<span class="material-symbols-outlined" style="font-size:14px">chevron_right</span></button></div>';
+      ? '<span class="' + b + 'text-slate-400 min-w-[26px]">…</span>'
+      : '<button type="button" data-pg="' + i + '" data-scope="' + scope + '" class="' + b + 'num min-w-[28px] ' + (i === page ? 'bg-blue-600 text-white font-bold' : 'hover:bg-slate-100 text-slate-700') + '" ' + (i === page ? 'aria-current="page"' : '') + '>' + fmtNum(i) + '</button>').join('') +
+    '<button type="button" data-pg="' + (page + 1) + '" data-scope="' + scope + '" class="px-2.5 h-6 text-xs leading-none inline-flex items-center justify-center hover:bg-slate-100 disabled:opacity-30 disabled:hover:bg-white gap-0.5" ' + (page >= pages ? 'disabled' : '') + '>Berikutnya<span class="material-symbols-outlined" style="font-size:14px">chevron_right</span></button></div>';
 }
 function footHtml(scope, total, page, per) {
   const from = total ? (page - 1) * per + 1 : 0, to = Math.min(total, page * per);
-  return '<div class="flex items-center gap-3 flex-wrap"><div>Menampilkan <span class="num font-bold text-slate-900">' + from + ' – ' + to + '</span> dari <span class="num font-bold text-slate-900">' + total + '</span> baris</div>' +
-    '<label class="flex items-center gap-1.5 border-l border-slate-300 pl-3 text-slate-500 text-xs">Baris: <select data-per="' + scope + '" class="h-6 px-1.5 bg-white border border-slate-300 text-xs font-medium">' +
+  return '<div class="flex items-center gap-3 flex-wrap"><div>Menampilkan <span class="num font-bold text-slate-900">' + fmtNum(from) + ' – ' + fmtNum(to) + '</span> dari <span class="num font-bold text-slate-900">' + fmtNum(total) + '</span> baris</div>' +
+    '<label class="inline-flex items-center gap-1.5 border-l border-slate-300 pl-3 text-slate-500 text-xs">Baris:<select data-per="' + scope + '" class="h-6 min-w-[60px] bg-white border border-slate-300 text-xs font-medium text-slate-800 num cursor-pointer">' +
     [10, 25, 50, 100].map(n => '<option value="' + n + '"' + (n === per ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></label>' +
-    '<span class="text-[11px] text-slate-400 border-l border-slate-300 pl-3 hidden md:inline"><span class="material-symbols-outlined" style="font-size:13px;vertical-align:-1px">content_copy</span> Klik data tabel untuk menyalin</span></div>' + pagerHtml(scope, total, page, per);
+    '<span class="text-[11px] text-slate-400 border-l border-slate-300 pl-3 hidden md:inline-flex items-center gap-1"><span class="material-symbols-outlined" style="font-size:13px">content_copy</span>Klik data tabel untuk menyalin</span></div>' + pagerHtml(scope, total, page, per);
 }
 function emptyRow(cols, text, icon) {
   return '<tr><td colspan="' + cols + '" class="py-12 text-center text-slate-500"><span class="material-symbols-outlined block mx-auto mb-2 text-slate-400" style="font-size:26px">' + (icon || 'inbox') + '</span>' + text + '</td></tr>';
@@ -705,7 +842,7 @@ function gapBadge(g) {
  * ===================================================================== */
 const P_COLS = [
   { k: 'nik', t: 'ID Karyawan' }, { k: 'nama', t: 'Nama Karyawan' },
-  { k: 'company', t: 'Perusahaan' }, { k: 'pelatihan', t: 'Nama Pelatihan' }, { k: 'trainer', t: 'Nama Trainer' }, { k: 'tanggal', t: 'Tanggal Training' }
+  { k: 'company', t: 'Perusahaan' }, { k: 'pelatihan', t: 'Nama Pelatihan' }, { k: 'trainer', t: 'Nama Trainer' }, { k: 'tanggal', t: 'Tanggal Training' }, { k: 'sumber', t: 'Sumber Data' }
 ];
 const QUICK = [['all', 'Semua tanggal'], ['today', 'Hari ini'], ['7', '7 hari terakhir'], ['30', '30 hari terakhir'], ['month', 'Bulan ini']];
 
@@ -716,6 +853,7 @@ function pFiltered() {
     if (f.company && r.company !== f.company) return false;
     if (f.trainer && r.trainer !== f.trainer) return false;
     if (f.course && r.pelatihan !== f.course) return false;
+    if (f.source && r.sumber !== f.source) return false;
     if (f.from && (!r.tanggal || r.tanggal < f.from)) return false;
     if (f.to && (!r.tanggal || r.tanggal > f.to)) return false;
     if (f.flag === 'dup' && !r._dup) return false;
@@ -742,8 +880,8 @@ function renderPeserta() {
   if (f.page > pages) f.page = pages;
   const slice = rows.slice((f.page - 1) * f.per, f.page * f.per);
 
-  $('#p-count').textContent = total;
-  $('#p-all').textContent = S.peserta.length;
+  $('#p-count').textContent = fmtNum(total);
+  $('#p-all').textContent = fmtNum(S.peserta.length);
   const n = f.sel.size;
   const badge = $('#p-selbadge');
   badge.classList.toggle('hidden', !n); badge.textContent = n + ' terpilih';
@@ -757,13 +895,14 @@ function renderPeserta() {
 
   const allSel = total > 0 && rows.every(r => f.sel.has(r.row));
   let body;
-  if (S.loading && !S.peserta.length) body = emptyRow(9, 'Memuat data dari Google Sheets…', 'sync');
-  else if (!S.peserta.length) body = emptyRow(9, 'Belum ada data peserta. Klik <b>Tambah Peserta</b> untuk mulai mencatat.', 'group_add');
-  else if (!total) body = emptyRow(9, 'Tidak ada data yang cocok dengan filter. Ubah atau reset filter.', 'filter_alt_off');
+  if (S.loading && !S.peserta.length) body = emptyRow(10, 'Memuat data dari Google Sheets…', 'sync');
+  else if (!S.peserta.length) body = emptyRow(10, 'Belum ada data peserta. Klik <b>Tambah Peserta</b> untuk mulai mencatat.', 'group_add');
+  else if (!total) body = emptyRow(10, 'Tidak ada data yang cocok dengan filter. Ubah atau reset filter.', 'filter_alt_off');
   else body = slice.map((r, i) => {
     const sel = f.sel.has(r.row);
     const tags = (r._dup ? ' <span class="' + B_WARN + '" title="Nama, tanggal, dan trainer sama dengan baris lain">DUPLIKAT</span>' : '');
     const tgl = r.tanggal ? fmtDate(r.tanggal) : (r.tanggalRaw || '');
+    const srcCls = r.editable ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-slate-100 text-slate-600 border-slate-200';
     return '<tr class="border-b border-slate-100 ' + (sel ? 'bg-blue-50/90 font-medium' : 'odd:bg-white even:bg-slate-50/40 hover:bg-blue-50/30 transition-colors') + '">' +
       '<td class="w-9 text-center border-r border-slate-100 py-1.5"><input type="checkbox" class="row-cb" data-scope="p" data-key="' + r.row + '" aria-label="Pilih baris ' + r.row + '"' + (sel ? ' checked' : '') + '></td>' +
       '<td class="' + TD + ' num text-slate-400 text-center w-11">' + ((f.page - 1) * f.per + i + 1) + '</td>' +
@@ -773,9 +912,13 @@ function renderPeserta() {
       '<td class="' + TD + ' text-slate-800" data-copy="' + esc(r.pelatihan || '') + '" title="Klik untuk menyalin">' + (esc(r.pelatihan) ? '<span class="inline-flex items-center px-1.5 py-0.5 bg-slate-100 border border-slate-200 text-slate-700 font-medium text-[11px]">' + esc(r.pelatihan) + '</span>' : '<span class="text-slate-300">—</span>') + '</td>' +
       '<td class="' + TD + ' text-slate-600" data-copy="' + esc(r.trainer || '') + '" title="Klik untuk menyalin">' + (esc(r.trainer) || '<span class="text-slate-300">—</span>') + '</td>' +
       '<td class="' + TD + ' num text-slate-700 font-medium" data-copy="' + esc(tgl) + '" title="Klik untuk menyalin">' + (r.tanggal ? fmtDate(r.tanggal) : (r.tanggalRaw ? '<span class="' + B_WARN + '" title="Format tanggal di sheet tidak terbaca">' + esc(r.tanggalRaw) + '</span>' : '<span class="text-slate-300">—</span>')) + '</td>' +
-      '<td class="px-2 text-center whitespace-nowrap w-24 py-1.5"><div class="inline-flex gap-1">' +
+      '<td class="' + TD + '" data-copy="' + esc(r.sumber || '') + '" title="Klik untuk menyalin">' + (esc(r.sumber) ? '<span class="inline-flex items-center px-1.5 py-0.5 border font-medium text-[10px] ' + srcCls + '">' + esc(r.sumber) + '</span>' : '<span class="text-slate-300">—</span>') + '</td>' +
+      '<td class="px-2 text-center whitespace-nowrap w-24 py-1.5"><div class="inline-flex items-center gap-1">' +
         '<button type="button" data-act="p-view" data-key="' + r.row + '" class="px-2 py-0.5 text-[11px] font-semibold border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-600 hover:text-white transition-colors" title="Lihat detail">Lihat</button>' +
-        '<button type="button" data-act="p-edit" data-key="' + r.row + '" class="px-2 py-0.5 text-[11px] font-medium border border-slate-300 bg-white text-slate-700 hover:bg-slate-800 hover:text-white transition-colors" title="Edit data">Edit</button></div></td></tr>';
+        (r.editable === false
+          ? '<span class="px-1.5 py-0.5 text-[10px] font-medium border border-slate-200 bg-slate-100 text-slate-500 select-none" title="Data otomatis dari rumus (ubah di sumber datanya)">Rumus</span>'
+          : '<button type="button" data-act="p-edit" data-key="' + r.row + '" class="px-2 py-0.5 text-[11px] font-medium border border-slate-300 bg-white text-slate-700 hover:bg-slate-800 hover:text-white transition-colors" title="Edit data">Edit</button>') +
+      '</div></td></tr>';
   }).join('');
 
   $('#p-table').innerHTML = '<table class="w-full border-collapse text-left min-w-[880px]"><thead><tr class="' + TH_ROW + '">' +
@@ -822,8 +965,8 @@ function aggregate(rows, keyFn) {
 
 function renderTna() {
   const f = S.t, rows = tFiltered(), total = rows.length;
-  $('#t-count').textContent = total;
-  $('#t-all').textContent = S.tna.length;
+  $('#t-count').textContent = fmtNum(total);
+  $('#t-all').textContent = fmtNum(S.tna.length);
 
   $$('#t-modes .mode-btn').forEach(b => {
     const on = b.dataset.mode === f.mode;
@@ -963,15 +1106,15 @@ function renderRealtime() {
   if (f.page > pages) f.page = pages;
   const slice = sorted.slice((f.page - 1) * f.per, f.page * f.per);
 
-  $('#r-count').textContent = total;
-  $('#r-all').textContent = S.realtime.length;
+  $('#r-count').textContent = fmtNum(total);
+  $('#r-all').textContent = fmtNum(S.realtime.length);
 
   const st = rStats(S.realtime);
-  $('#r-stat-total').textContent = st.total;
-  $('#r-stat-lulus').textContent = st.lulus;
+  $('#r-stat-total').textContent = fmtNum(st.total);
+  $('#r-stat-lulus').textContent = fmtNum(st.lulus);
   $('#r-stat-pct').textContent = '(' + st.pct + '%)';
-  $('#r-stat-belum').textContent = st.belum;
-  $('#r-stat-absen').textContent = st.absen;
+  $('#r-stat-belum').textContent = fmtNum(st.belum);
+  $('#r-stat-absen').textContent = fmtNum(st.absen);
 
   const n = f.sel.size;
   const badge = $('#r-selbadge');
@@ -1063,12 +1206,420 @@ function openRealtimeView(rec) {
 }
 
 /* =====================================================================
+ *  HALAMAN DASHBOARD (TIME-SERIES + RINCIAN NAMA INDUKSI)
+ * ===================================================================== */
+const D_GRAN = [
+  ['day', 'Per Tanggal'],
+  ['week', 'Per Minggu'],
+  ['month', 'Per Bulan'],
+  ['year', 'Per Tahun']
+];
+const D_QUICK = [
+  ['all', 'Semua'],
+  ['30', '30 hari'],
+  ['90', '90 hari'],
+  ['365', '12 bulan'],
+  ['year', 'Tahun ini']
+];
+
+function isoWeekInfo(iso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  if (!m) return null;
+  const dt = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+  const dayNum = dt.getUTCDay() || 7;
+  const thu = new Date(dt);
+  thu.setUTCDate(dt.getUTCDate() + 4 - dayNum);
+  const weekYear = thu.getUTCFullYear();
+  const yearStart = new Date(Date.UTC(weekYear, 0, 1));
+  const weekNo = Math.ceil((((thu - yearStart) / 86400000) + 1) / 7);
+  const mon = new Date(dt); mon.setUTCDate(dt.getUTCDate() - (dayNum - 1));
+  const sun = new Date(mon); sun.setUTCDate(mon.getUTCDate() + 6);
+  const fmtUtc = x => pad2(x.getUTCDate()) + ' ' + MONTHS[x.getUTCMonth()] + ' ' + x.getUTCFullYear();
+  const rangeStr = (mon.getUTCFullYear() === sun.getUTCFullYear() && mon.getUTCMonth() === sun.getUTCMonth())
+    ? pad2(mon.getUTCDate()) + '–' + fmtUtc(sun)
+    : pad2(mon.getUTCDate()) + ' ' + MONTHS[mon.getUTCMonth()] + '–' + fmtUtc(sun);
+  return {
+    key: weekYear + '-W' + pad2(weekNo),
+    short: 'W' + pad2(weekNo) + ' ' + String(weekYear).slice(-2),
+    label: 'Minggu ' + pad2(weekNo) + ', ' + weekYear + ' (' + rangeStr + ')',
+    from: mon.toISOString().slice(0, 10),
+    to: sun.toISOString().slice(0, 10)
+  };
+}
+
+function periodBucketInfo(iso, gran, groupPre2024) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  if (!m) return null;
+  if (groupPre2024 && iso < '2024-01-01') {
+    return {
+      key: '0000-PRE2024',
+      short: '< 2024',
+      label: 'Sebelum 2024 (< 2024)',
+      from: iso,
+      to: '2023-12-31',
+      grouped: true
+    };
+  }
+  const y = m[1], mo = +m[2], d = m[3];
+  if (gran === 'day') {
+    return { key: iso, short: d + ' ' + MONTHS[mo - 1], label: d + ' ' + MONTHS[mo - 1] + ' ' + y, from: iso, to: iso };
+  }
+  if (gran === 'week') {
+    return isoWeekInfo(iso);
+  }
+  if (gran === 'month') {
+    const lastDay = new Date(Date.UTC(+y, mo, 0)).getUTCDate();
+    return {
+      key: y + '-' + m[2],
+      short: MONTHS[mo - 1] + ' ' + y.slice(-2),
+      label: MONTHS[mo - 1] + ' ' + y,
+      from: y + '-' + m[2] + '-01',
+      to: y + '-' + m[2] + '-' + pad2(lastDay)
+    };
+  }
+  return { key: y, short: y, label: 'Tahun ' + y, from: y + '-01-01', to: y + '-12-31' };
+}
+
+function setDashQuick(id) {
+  const t = new Date(); let from = '', to = '';
+  if (id === '30') { from = isoOf(addDays(t, -29)); to = isoOf(t); }
+  else if (id === '90') { from = isoOf(addDays(t, -89)); to = isoOf(t); }
+  else if (id === '365') { from = isoOf(addDays(t, -364)); to = isoOf(t); }
+  else if (id === 'year') { from = t.getFullYear() + '-01-01'; to = isoOf(t); }
+  S.d.quick = id; S.d.from = from; S.d.to = to; S.d.selected = '';
+  if ($('#d-from')) $('#d-from').value = from;
+  if ($('#d-to')) $('#d-to').value = to;
+}
+
+function dashDedupKey(r) {
+  const person = nn(r.nik) ? ('id:' + nn(r.nik)) : ('nm:' + nn(r.nama));
+  const dt = r.tanggal || nn(r.tanggalRaw);
+  return person + '|' + dt + '|' + nn(r.pelatihan);
+}
+
+function dashAggregate() {
+  const f = S.d;
+  const groupPre2024 = !f.to || f.to >= '2024-01-01';
+  const rows = [];
+  const seen = f.dedup ? new Set() : null;
+  let rawTotal = 0;
+  let dupSkipped = 0;
+  let undated = 0;
+  const bucketMap = new Map();
+
+  for (let i = 0; i < S.peserta.length; i++) {
+    const r = S.peserta[i];
+    if (f.source && r.sumber !== f.source) continue;
+    if (f.company && r.company !== f.company) continue;
+    if (f.course && r.pelatihan !== f.course) continue;
+    if (f.from && (!r.tanggal || r.tanggal < f.from)) continue;
+    if (f.to && (!r.tanggal || r.tanggal > f.to)) continue;
+    rawTotal++;
+
+    if (seen) {
+      const dk = dashDedupKey(r);
+      if (seen.has(dk)) { dupSkipped++; continue; }
+      seen.add(dk);
+    }
+
+    rows.push(r);
+
+    const info = r.tanggal ? periodBucketInfo(r.tanggal, f.gran, groupPre2024) : null;
+    if (!info) { undated++; continue; }
+
+    let b = bucketMap.get(info.key);
+    if (!b) {
+      b = { key: info.key, short: info.short, label: info.label, from: info.from, to: info.to, grouped: !!info.grouped, count: 0, courses: new Map() };
+      bucketMap.set(info.key, b);
+    } else if (b.grouped && info.from < b.from) {
+      b.from = info.from;
+    }
+    b.count++;
+    const cname = r.pelatihan || '(Tanpa Nama Pelatihan)';
+    b.courses.set(cname, (b.courses.get(cname) || 0) + 1);
+  }
+
+  const buckets = Array.from(bucketMap.values()).sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
+  buckets.forEach(b => {
+    b.courseList = Array.from(b.courses.entries())
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b2) => b2.count - a.count || (COLLATOR ? COLLATOR.compare(a.name, b2.name) : a.name.localeCompare(b2.name, 'id')));
+  });
+
+  if (f.selected && !bucketMap.has(f.selected)) f.selected = '';
+
+  const targetRows = f.selected
+    ? rows.filter(r => { const info = r.tanggal ? periodBucketInfo(r.tanggal, f.gran, groupPre2024) : null; return info && info.key === f.selected; })
+    : rows;
+
+  const courseMap = new Map();
+  for (let i = 0; i < targetRows.length; i++) {
+    const r = targetRows[i];
+    const cname = r.pelatihan || '(Tanpa Nama Pelatihan)';
+    let c = courseMap.get(cname);
+    if (!c) {
+      c = { name: cname, rawName: r.pelatihan || '', count: 0, lastDate: '', sources: new Set() };
+      courseMap.set(cname, c);
+    }
+    c.count++;
+    if (r.tanggal && fmtDate(r.tanggal) && (!c.lastDate || r.tanggal > c.lastDate)) c.lastDate = r.tanggal;
+    if (r.sumber) c.sources.add(r.sumber);
+  }
+  const courses = Array.from(courseMap.values())
+    .sort((a, b) => b.count - a.count || (COLLATOR ? COLLATOR.compare(a.name, b.name) : a.name.localeCompare(b.name, 'id')));
+
+  const nonGrouped = buckets.filter(b => !b.grouped);
+  const statBuckets = nonGrouped.length ? nonGrouped : buckets;
+  let peak = null;
+  let statTotal = 0;
+  for (let i = 0; i < statBuckets.length; i++) {
+    statTotal += statBuckets[i].count;
+    if (!peak || statBuckets[i].count > peak.count) peak = statBuckets[i];
+  }
+
+  const totalWithDate = rows.length - undated;
+  const avg = statBuckets.length ? Math.round((statTotal / statBuckets.length) * 10) / 10 : 0;
+  return {
+    rows, total: rows.length, rawTotal, dupSkipped, undated, totalWithDate,
+    buckets, bucketMap, courses, targetTotal: targetRows.length,
+    peak, avg, selectedBucket: f.selected ? bucketMap.get(f.selected) : null
+  };
+}
+
+function renderDashChart(agg) {
+  const wrap = $('#d-chart');
+  const tip = $('#d-tip');
+  if (tip) tip.classList.add('hidden');
+  const buckets = agg.buckets;
+  if (!buckets.length) {
+    wrap.innerHTML = '<div class="py-12 text-center text-slate-500"><span class="material-symbols-outlined block mx-auto mb-2 text-slate-400" style="font-size:28px">monitoring</span>' +
+      (S.loading && !S.peserta.length ? 'Memuat data dari Google Sheets…' : 'Belum ada data bertanggal yang cocok dengan filter.') + '</div>';
+    return;
+  }
+
+  const n = buckets.length;
+  const containerW = Math.max(640, (wrap.clientWidth ? wrap.clientWidth - 24 : 960));
+  const minStep = S.d.chart === 'bar' ? 9 : 6;
+  const W = Math.max(containerW, n * minStep);
+  const H = 260;
+  const padL = 52, padR = 18, padT = 18, padB = 46;
+  const cw = W - padL - padR, ch = H - padT - padB;
+  const maxV = Math.max(1, ...buckets.map(b => b.count));
+
+  // Y gridlines (4 steps)
+  const ticks = 4;
+  let gridSvg = '';
+  for (let i = 0; i <= ticks; i++) {
+    const val = Math.round((maxV * i) / ticks);
+    const y = padT + ch - (ch * i) / ticks;
+    gridSvg += '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y.toFixed(1) + '" stroke="' + (i === 0 ? '#94a3b8' : '#e2e8f0') + '" stroke-width="1"/>' +
+      '<text x="' + (padL - 8) + '" y="' + (y + 3).toFixed(1) + '" text-anchor="end" class="num" font-size="10" fill="#64748b">' + fmtNum(val) + '</text>';
+  }
+
+  const step = cw / n;
+  const labelEvery = Math.max(1, Math.ceil(n / Math.floor(cw / 64)));
+  let bodySvg = '';
+  let labelSvg = '';
+  let hitSvg = '';
+  const pts = [];
+
+  for (let i = 0; i < n; i++) {
+    const b = buckets[i];
+    const cx = padL + step * i + step / 2;
+    const bh = (b.count / maxV) * ch;
+    const visH = b.count > 0 ? Math.max(2, bh) : 0;
+    const y = padT + ch - visH;
+    const isSel = S.d.selected === b.key;
+    pts.push({ x: cx, y: padT + ch - bh, b: b, isSel: isSel });
+
+    if (S.d.chart === 'bar') {
+      const bw = Math.max(2, Math.min(34, step * 0.68));
+      const bx = cx - bw / 2;
+      const baseFill = b.grouped ? '#64748b' : '#2563eb';
+      const dimFill = b.grouped ? '#cbd5e1' : '#93c5fd';
+      const fill = isSel ? '#1d4ed8' : (S.d.selected ? dimFill : baseFill);
+      bodySvg += '<rect x="' + bx.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + visH.toFixed(1) + '" fill="' + fill + '"/>';
+      if (n <= 40 || isSel) {
+        bodySvg += '<text x="' + cx.toFixed(1) + '" y="' + Math.max(padT - 4, y - 5).toFixed(1) + '" text-anchor="middle" class="num" font-size="10" font-weight="700" fill="' + (isSel ? '#1e3a8a' : '#334155') + '">' + fmtNum(b.count) + '</text>';
+      }
+    }
+
+    if (i % labelEvery === 0 || i === n - 1 || isSel) {
+      labelSvg += '<text x="' + cx.toFixed(1) + '" y="' + (H - padB + 16) + '" text-anchor="middle" font-size="10" font-weight="' + (isSel ? '700' : '500') + '" fill="' + (isSel ? '#1d4ed8' : '#64748b') + '">' + esc(b.short) + '</text>';
+    }
+
+    hitSvg += '<rect data-didx="' + i + '" x="' + (padL + step * i).toFixed(1) + '" y="' + padT + '" width="' + step.toFixed(1) + '" height="' + ch + '" fill="transparent" class="cursor-pointer"/>';
+  }
+
+  if (S.d.chart === 'line') {
+    const linePath = pts.map((p, idx) => (idx === 0 ? 'M' : 'L') + p.x.toFixed(1) + ',' + p.y.toFixed(1)).join(' ');
+    const baseY = (padT + ch).toFixed(1);
+    const areaPath = linePath + ' L' + pts[pts.length - 1].x.toFixed(1) + ',' + baseY + ' L' + pts[0].x.toFixed(1) + ',' + baseY + ' Z';
+    bodySvg += '<path d="' + areaPath + '" fill="rgba(37,99,235,0.12)"/>';
+    bodySvg += '<path d="' + linePath + '" fill="none" stroke="#2563eb" stroke-width="2"/>';
+    pts.forEach(p => {
+      bodySvg += '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="' + (p.isSel ? 5 : (n > 60 ? 2.5 : 3.5)) + '" fill="' + (p.isSel ? '#1d4ed8' : '#ffffff') + '" stroke="#2563eb" stroke-width="2"/>';
+      if (n <= 20 || p.isSel) {
+        bodySvg += '<text x="' + p.x.toFixed(1) + '" y="' + Math.max(padT - 4, p.y - 8).toFixed(1) + '" text-anchor="middle" class="num" font-size="10" font-weight="700" fill="' + (p.isSel ? '#1e3a8a' : '#334155') + '">' + fmtNum(p.b.count) + '</text>';
+      }
+    });
+  }
+
+  wrap.innerHTML = '<svg id="d-svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" class="block select-none">' +
+    gridSvg + bodySvg + labelSvg + hitSvg + '</svg>';
+  if (W > containerW) wrap.scrollLeft = wrap.scrollWidth;
+}
+
+function renderDashboard() {
+  const f = S.d;
+  const granEl = $('#d-gran');
+  if (granEl) {
+    granEl.innerHTML = D_GRAN.map(g => {
+      const on = f.gran === g[0];
+      return '<button type="button" data-dgran="' + g[0] + '" class="h-7 px-2.5 border text-[11px] font-semibold transition-colors ' + (on ? 'bg-blue-600 border-blue-600 text-white' : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-100') + '">' + g[1] + '</button>';
+    }).join('');
+  }
+  const ctEl = $('#d-charttype');
+  if (ctEl) {
+    ctEl.innerHTML = [['bar', 'bar_chart', 'Batang'], ['line', 'show_chart', 'Garis']].map(c => {
+      const on = f.chart === c[0];
+      return '<button type="button" data-dchart="' + c[0] + '" class="h-7 px-2.5 border text-[11px] font-semibold inline-flex items-center gap-1 transition-colors ' + (on ? 'bg-slate-900 border-slate-900 text-white' : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-100') + '"><span class="material-symbols-outlined" style="font-size:14px">' + c[1] + '</span>' + c[2] + '</button>';
+    }).join('');
+  }
+  const qEl = $('#d-quick');
+  if (qEl) {
+    qEl.innerHTML = D_QUICK.map(q => {
+      const on = f.quick === q[0];
+      return '<button type="button" data-dquick="' + q[0] + '" class="h-7 px-2 border text-[11px] font-medium transition-colors ' + (on ? 'bg-blue-600 border-blue-600 text-white font-semibold' : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-100') + '">' + q[1] + '</button>';
+    }).join('');
+  }
+
+  const agg = dashAggregate();
+  S.d.agg = agg;
+
+  // KPI cards
+  const dCb = $('#d-dedup'); if (dCb) dCb.checked = !!f.dedup;
+  $('#d-stat-total').textContent = fmtNum(agg.total);
+  const subParts = [fmtNum(agg.totalWithDate) + ' bertanggal'];
+  if (agg.undated) subParts.push('<button type="button" data-act="d-jump-baddate" class="text-amber-700 hover:underline font-semibold">' + fmtNum(agg.undated) + ' tanpa/salah tanggal</button>');
+  if (agg.dupSkipped) subParts.push('<span class="text-blue-700 font-medium">' + fmtNum(agg.dupSkipped) + ' duplikat digabung</span>');
+  $('#d-stat-datesub').innerHTML = subParts.join(' • ');
+  $('#d-stat-periods').textContent = fmtNum(agg.buckets.length);
+  $('#d-stat-avg').textContent = '(' + agg.avg.toLocaleString('id-ID') + ' / periode)';
+  const gLabel = (D_GRAN.find(x => x[0] === f.gran) || [, 'Periode'])[1];
+  $('#d-stat-granlabel').textContent = 'Dikelompokkan ' + gLabel.toLowerCase();
+  $('#d-stat-peak').textContent = agg.peak ? fmtNum(agg.peak.count) : '0';
+  $('#d-stat-peaklabel').textContent = agg.peak ? agg.peak.label : '—';
+  $('#d-stat-courses').textContent = fmtNum(agg.courses.length);
+  $('#d-stat-topcourse').textContent = agg.courses.length ? ('Terbanyak: ' + agg.courses[0].name + ' (' + fmtNum(agg.courses[0].count) + ')') : '—';
+
+  $('#d-chart-title').textContent = 'Time-Series Peserta Induksi — ' + gLabel;
+  const selPill = $('#d-selpill');
+  const clearBtn = $('#d-clear-sel');
+  if (agg.selectedBucket) {
+    selPill.classList.remove('hidden');
+    selPill.innerHTML = 'Fokus: ' + esc(agg.selectedBucket.label) + ' <button type="button" data-act="d-clear-sel" class="ml-1 text-blue-900 hover:underline font-bold">×</button>';
+    clearBtn.classList.remove('hidden');
+    $('#d-courses-sub').textContent = 'Periode: ' + agg.selectedBucket.label + ' (' + fmtNum(agg.targetTotal) + ' peserta)';
+  } else {
+    selPill.classList.add('hidden');
+    clearBtn.classList.add('hidden');
+    $('#d-courses-sub').textContent = 'Semua periode terfilter (' + fmtNum(agg.targetTotal) + ' peserta)';
+  }
+
+  renderDashChart(agg);
+
+  // Panel Kiri: Detail Nama Induksi / Pelatihan
+  const cWrap = $('#d-courses');
+  if (!agg.courses.length) {
+    cWrap.innerHTML = '<div class="py-10 text-center text-slate-500">Tidak ada data induksi untuk ditampilkan.</div>';
+  } else {
+    const denom = Math.max(1, agg.targetTotal);
+    const maxC = Math.max(1, agg.courses[0].count);
+    cWrap.innerHTML = '<table class="w-full border-collapse text-left"><thead><tr class="' + TH_ROW + '">' +
+      '<th class="px-2.5 py-2 border-r border-slate-200">Nama Induksi / Pelatihan</th>' +
+      '<th class="px-2.5 py-2 border-r border-slate-200 text-right w-24">Peserta</th>' +
+      '<th class="px-2.5 py-2 border-r border-slate-200 text-right w-16">%</th>' +
+      '<th class="px-2 py-2 text-center w-16">Data</th></tr></thead><tbody>' +
+      agg.courses.map((c, idx) => {
+        const pct = ((c.count / denom) * 100).toFixed(1);
+        const barW = Math.max(3, Math.round((c.count / maxC) * 100));
+        const lastTxt = fmtDate(c.lastDate);
+        return '<tr class="border-b border-slate-100 odd:bg-white even:bg-slate-50/40 hover:bg-blue-50/30">' +
+          '<td class="px-2.5 py-1.5 border-r border-slate-100">' +
+            '<div class="font-semibold text-slate-800">' + esc(c.name) + '</div>' +
+            '<div class="mt-1 h-1.5 w-full bg-slate-100"><div class="h-full bg-blue-600" style="width:' + barW + '%"></div></div>' +
+            (lastTxt ? '<div class="text-[10px] text-slate-400 mt-0.5">Terakhir: ' + lastTxt + '</div>' : '') +
+          '</td>' +
+          '<td class="px-2.5 py-1.5 border-r border-slate-100 text-right num font-bold text-slate-900 align-top">' + fmtNum(c.count) + '</td>' +
+          '<td class="px-2.5 py-1.5 border-r border-slate-100 text-right num text-slate-600 align-top">' + pct + '%</td>' +
+          '<td class="px-2 py-1.5 text-center align-top"><button type="button" data-act="d-jump-course" data-idx="' + idx + '" class="px-2 py-0.5 text-[11px] font-semibold border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-600 hover:text-white transition-colors" title="Lihat daftar peserta induksi ini">Lihat</button></td>' +
+        '</tr>';
+      }).join('') + '</tbody></table>';
+  }
+
+  // Panel Kanan: Rincian Periode & Nama Induksi di dalamnya
+  const sortBtn = $('#d-sortdir');
+  if (sortBtn) {
+    sortBtn.innerHTML = '<span class="material-symbols-outlined" style="font-size:14px">' + (f.sortDir === 'desc' ? 'arrow_downward' : 'arrow_upward') + '</span>' + (f.sortDir === 'desc' ? 'Terbaru dulu' : 'Terlama dulu');
+  }
+  const pWrap = $('#d-periods');
+  if (!agg.buckets.length) {
+    pWrap.innerHTML = '<div class="py-10 text-center text-slate-500">Belum ada periode bertanggal untuk dirinci.</div>';
+  } else {
+    const ordered = f.sortDir === 'desc' ? agg.buckets.slice().reverse() : agg.buckets;
+    const shown = ordered.slice(0, 250);
+    pWrap.innerHTML = '<table class="w-full border-collapse text-left"><thead><tr class="' + TH_ROW + '">' +
+      '<th class="px-2.5 py-2 border-r border-slate-200 whitespace-nowrap">Periode (' + esc(gLabel) + ')</th>' +
+      '<th class="px-2.5 py-2 border-r border-slate-200 text-right w-20">Total</th>' +
+      '<th class="px-2.5 py-2 border-r border-slate-200">Rincian Nama Induksi</th>' +
+      '<th class="px-2 py-2 text-center w-16">Data</th></tr></thead><tbody>' +
+      shown.map(b => {
+        const isSel = f.selected === b.key;
+        const chips = b.courseList.slice(0, 5).map(c =>
+          '<span class="inline-flex items-center gap-1 px-1.5 py-0.5 bg-slate-100 border border-slate-200 text-slate-700 text-[10px] font-medium">' +
+            '<span class="truncate max-w-[190px]">' + esc(c.name) + '</span>' +
+            '<span class="num font-bold text-blue-700">(' + fmtNum(c.count) + ')</span>' +
+          '</span>'
+        ).join(' ') + (b.courseList.length > 5 ? ' <span class="text-[10px] text-slate-500 font-medium">+' + (b.courseList.length - 5) + ' lainnya</span>' : '');
+        return '<tr data-dsel="' + esc(b.key) + '" class="cursor-pointer border-b border-slate-100 ' + (isSel ? 'bg-blue-50/90' : 'odd:bg-white even:bg-slate-50/40 hover:bg-blue-50/30') + '">' +
+          '<td class="px-2.5 py-1.5 border-r border-slate-100 font-semibold text-slate-900 whitespace-nowrap align-top">' + esc(b.label) + (b.grouped ? ' <span class="' + B_NEU + '">GABUNGAN</span>' : '') + '</td>' +
+          '<td class="px-2.5 py-1.5 border-r border-slate-100 text-right num font-bold text-blue-700 align-top">' + fmtNum(b.count) + '</td>' +
+          '<td class="px-2.5 py-1.5 border-r border-slate-100"><div class="flex flex-wrap gap-1">' + chips + '</div></td>' +
+          '<td class="px-2 py-1.5 text-center align-top"><button type="button" data-act="d-jump-period" data-key="' + esc(b.key) + '" class="px-2 py-0.5 text-[11px] font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-800 hover:text-white transition-colors" title="Buka peserta periode ini">Buka</button></td>' +
+        '</tr>';
+      }).join('') + '</tbody></table>' +
+      (ordered.length > 250 ? '<div class="px-3 py-2 text-[11px] text-slate-500 bg-slate-50 border-t border-slate-200">Menampilkan 250 dari ' + fmtNum(ordered.length) + ' periode. Gunakan filter tanggal atau kelompok Mingguan/Bulanan untuk melihat rentang lain.</div>' : '');
+  }
+}
+
+function jumpToPesertaFromDash(opts) {
+  resetP();
+  const f = S.d;
+  if (f.source) { S.p.source = f.source; $('#p-source').value = f.source; }
+  if (f.company) { S.p.company = f.company; $('#p-company').value = f.company; }
+  if (opts && opts.course != null) {
+    S.p.course = opts.course;
+    $('#p-course').value = opts.course;
+  } else if (f.course) {
+    S.p.course = f.course;
+    $('#p-course').value = f.course;
+  }
+  const from = (opts && opts.from) || f.from;
+  const to = (opts && opts.to) || f.to;
+  if (from) { S.p.from = from; $('#p-from').value = from; S.p.quick = 'custom'; }
+  if (to) { S.p.to = to; $('#p-to').value = to; S.p.quick = 'custom'; }
+  setTab('peserta');
+  renderPeserta();
+}
+
+/* =====================================================================
  *  RENDER, TAB, HEADER
  * ===================================================================== */
 function renderHeader() {
   const tab = S.tab;
   if (tab === 'peserta') {
-    $('#hdr-title').textContent = 'Data Peserta Pelatihan';
+    $('#hdr-title').textContent = 'Data Induksi Karyawan Site PANI GOLD MINE';
     $('#hdr-sub').textContent = 'Portal Pelatihan & Induksi OHS';
     $('#add-label').textContent = 'Tambah Peserta';
     const bAdd = $('button[data-act="add"]'); if (bAdd) bAdd.classList.remove('hidden');
@@ -1078,9 +1629,13 @@ function renderHeader() {
     $('#add-label').textContent = 'Tambah Kebutuhan';
     const bAdd = $('button[data-act="add"]'); if (bAdd) bAdd.classList.remove('hidden');
   } else if (tab === 'realtime') {
-    $('#hdr-title').textContent = 'Real Time Data — Ujian & Presensi';
+    $('#hdr-title').textContent = 'Real Time Data Site PANI GOLD MINE';
     $('#hdr-sub').textContent = 'Hasil pelatihan, evaluasi sertifikasi & presensi realtime';
     $('#add-label').textContent = 'Tambah Data';
+    const bAdd = $('button[data-act="add"]'); if (bAdd) bAdd.classList.add('hidden');
+  } else if (tab === 'dashboard') {
+    $('#hdr-title').textContent = 'Dashboard Induksi & Pelatihan Site PANI GOLD MINE';
+    $('#hdr-sub').textContent = 'Tren peserta per tanggal, minggu, bulan & tahun beserta rincian nama induksi';
     const bAdd = $('button[data-act="add"]'); if (bAdd) bAdd.classList.add('hidden');
   }
   $$('.tab-btn').forEach(b => {
@@ -1091,15 +1646,18 @@ function renderHeader() {
   $('#view-peserta').classList.toggle('hidden', tab !== 'peserta');
   $('#view-tna').classList.toggle('hidden', tab !== 'tna');
   $('#view-realtime').classList.toggle('hidden', tab !== 'realtime');
+  $('#view-dashboard').classList.toggle('hidden', tab !== 'dashboard');
 }
-function renderAll() { renderHeader(); renderPeserta(); renderTna(); renderRealtime(); }
+function renderAll() { renderHeader(); renderPeserta(); renderTna(); renderRealtime(); renderDashboard(); }
 function setTab(tab, updateHash) {
-  S.tab = ['tna', 'realtime'].includes(tab) ? tab : 'peserta';
+  S.tab = ['tna', 'realtime', 'dashboard'].includes(tab) ? tab : 'peserta';
   if (updateHash !== false) { try { history.replaceState(null, '', '#' + S.tab); } catch (e) { location.hash = S.tab; } }
   renderHeader();
   if (S.tab === 'realtime') {
     if (!S.realtime.length) loadRealtimeGviz();
     else renderRealtime();
+  } else if (S.tab === 'dashboard') {
+    renderDashboard();
   }
 }
 
@@ -1154,6 +1712,10 @@ function askConfirm(title, msg, okLabel, danger) {
 
 /* ---------- Peserta: form, detail ---------- */
 function openPesertaForm(rec) {
+  if (rec && rec.editable === false) {
+    toast('Data ini berasal dari rumus dan hanya dapat diubah di sumber datanya.', 'error');
+    return;
+  }
   FORM = { rec: rec || null };
   const r = rec || { nik: '', nama: '', company: '', trainer: '', tanggal: todayIso(), pelatihan: '' };
   const courses = sortedUniq(['Induksi Area Specific'].concat(S.peserta.map(x => x.pelatihan)));
@@ -1203,14 +1765,16 @@ function openPesertaView(rec) {
   openModal(mHead(rec.nama, esc(rec.nik) || 'ID karyawan kosong') +
     '<div class="p-4 flex flex-col gap-3"><div class="grid grid-cols-1 sm:grid-cols-2 gap-2">' +
     kv('Perusahaan', esc(rec.company)) + kv('Nama pelatihan', esc(rec.pelatihan)) + kv('Nama trainer', esc(rec.trainer)) +
-    kv('Tanggal training', rec.tanggal ? fmtDate(rec.tanggal) : esc(rec.tanggalRaw), true) + kv('Baris di sheet', String(rec.row), true) + '</div>' +
+    kv('Tanggal training', rec.tanggal ? fmtDate(rec.tanggal) : esc(rec.tanggalRaw), true) + kv('Sumber data', esc(rec.sumber)) + kv('Baris di sheet', String(rec.row), true) + '</div>' +
     (flags ? '<div class="flex flex-wrap gap-1.5">' + flags + '</div>' : '') +
     '<div><div class="font-semibold text-slate-600 mb-1.5">Kebutuhan TNA terkait (' + tn.length + ')</div>' +
     (tn.length ? '<div class="border border-slate-200 divide-y divide-slate-200">' + tn.map(t =>
       '<div class="px-2.5 py-1.5 flex items-center justify-between gap-2"><span class="min-w-0 truncate">' + esc(t.rekomendasi) + '</span><span class="flex items-center gap-1.5 shrink-0">' + gapBadge(t.gap) + statusBadge(t.status) +
       '<button type="button" data-act="t-view" data-id="' + esc(t.id) + '" class="px-2 h-6 border border-slate-300 bg-white hover:bg-slate-100 text-blue-700 font-medium">Buka</button></span></div>').join('') + '</div>'
       : '<div class="border border-dashed border-slate-300 px-2.5 py-2 text-slate-500">Belum ada kebutuhan TNA untuk karyawan ini (dicocokkan lewat ID karyawan atau nama).</div>') + '</div></div>' +
-    '<div class="px-4 py-3 border-t border-slate-200 flex justify-end gap-2">' + btn('Tutup', 'modal-close') + btn('Edit data', 'p-edit-from-view', 'primary', 'data-key="' + rec.row + '"') + '</div>', 'max-w-xl');
+    '<div class="px-4 py-3 border-t border-slate-200 flex items-center justify-between gap-2">' +
+      (rec.editable === false ? '<span class="text-[11px] text-slate-500">Data otomatis dari rumus (tidak dapat diedit di portal).</span>' : '<span></span>') +
+      '<div class="flex gap-2">' + btn('Tutup', 'modal-close') + (rec.editable === false ? '' : btn('Edit data', 'p-edit-from-view', 'primary', 'data-key="' + rec.row + '"')) + '</div></div>', 'max-w-xl');
 }
 
 /* ---------- TNA: form, detail ---------- */
@@ -1319,9 +1883,9 @@ async function approveSelected() {
 /* =====================================================================
  *  EKSPOR
  * ===================================================================== */
-const P_HEAD = ['ID Karyawan', 'Nama Karyawan', 'Perusahaan', 'Nama Pelatihan', 'Nama Trainer', 'Tanggal Training'];
+const P_HEAD = ['ID Karyawan', 'Nama Karyawan', 'Perusahaan', 'Nama Pelatihan', 'Nama Trainer', 'Tanggal Training', 'Sumber Data'];
 const T_HEAD = ['NIK', 'Nama Karyawan', 'Departemen', 'Jabatan', 'Level Saat Ini', 'Level Target', 'Gap', 'Rekomendasi Pelatihan', 'Prioritas', 'Status', 'Metode Evaluasi', 'Format Pelatihan', 'Estimasi Investasi'];
-const pAoa = rows => rows.map(r => [r.nik, r.nama, r.company, r.pelatihan, r.trainer, r.tanggal ? dmy(r.tanggal) : r.tanggalRaw]);
+const pAoa = rows => rows.map(r => [r.nik, r.nama, r.company, r.pelatihan, r.trainer, r.tanggal ? dmy(r.tanggal) : (r.tanggalRaw || ''), r.sumber || '']);
 const tAoa = rows => rows.map(r => [r.nik, r.nama, r.dept, r.jabatan, r.level, r.target, r.gap, r.rekomendasi, r.prioritas, r.status, r.metode, r.format, r.estimasi]);
 
 function loadScript(src) {
@@ -1381,6 +1945,14 @@ function doExport(selectedOnly) {
   } else if (S.tab === 'realtime') {
     let rows = sortRows(rFiltered(), S.r.sort); if (selectedOnly) rows = rows.filter(r => S.r.sel.has(r.idUjian));
     exportTable('realtime-data-' + stamp, R_HEAD, rAoa(rows));
+  } else if (S.tab === 'dashboard') {
+    const agg = S.d.agg || dashAggregate();
+    const head = ['Periode', 'Dari Tanggal', 'Sampai Tanggal', 'Total Peserta', 'Rincian Nama Induksi'];
+    const aoa = agg.buckets.map(b => [
+      b.label, b.from, b.to, b.count,
+      b.courseList.map(c => c.name + ' (' + c.count + ')').join('; ')
+    ]);
+    exportTable('dashboard-induksi-' + S.d.gran + '-' + stamp, head, aoa);
   }
 }
 
@@ -1388,8 +1960,8 @@ function doExport(selectedOnly) {
  *  EVENT
  * ===================================================================== */
 function resetP() {
-  Object.assign(S.p, { search: '', company: '', trainer: '', course: '', from: '', to: '', quick: 'all', flag: '', page: 1 });
-  ['#p-search', '#p-company', '#p-trainer', '#p-course', '#p-from', '#p-to', '#p-flag'].forEach(s => { $(s).value = ''; });
+  Object.assign(S.p, { search: '', company: '', trainer: '', course: '', source: '', from: '', to: '', quick: 'all', flag: '', page: 1 });
+  ['#p-search', '#p-company', '#p-trainer', '#p-course', '#p-source', '#p-from', '#p-to', '#p-flag'].forEach(s => { $(s).value = ''; });
 }
 function resetT() {
   Object.assign(S.t, { search: '', dept: '', status: '', preset: '', page: 1 });
@@ -1398,6 +1970,10 @@ function resetT() {
 function resetR() {
   Object.assign(S.r, { search: '', status: '', modul: '', company: '', from: '', to: '', quick: 'all', page: 1 });
   ['#r-search', '#r-status', '#r-modul', '#r-company', '#r-from', '#r-to'].forEach(s => { const el = $(s); if (el) el.value = ''; });
+}
+function resetD() {
+  Object.assign(S.d, { source: '', company: '', course: '', from: '', to: '', quick: 'all', selected: '' });
+  ['#d-source', '#d-company', '#d-course', '#d-from', '#d-to'].forEach(s => { const el = $(s); if (el) el.value = ''; });
 }
 function toggleSel(scope, key, on) {
   const set = scope === 'p' ? S.p.sel : (scope === 't' ? S.t.sel : S.r.sel);
@@ -1420,7 +1996,14 @@ document.addEventListener('click', e => {
     }
   }
 
-  const el = e.target.closest('[data-act],[data-tab],[data-mode],[data-quick],[data-rquick],[data-preset],[data-pg],[data-sort]');
+  const barHit = e.target.closest('[data-didx]');
+  if (barHit && S.d.agg) {
+    const b = S.d.agg.buckets[+barHit.dataset.didx];
+    if (b) { S.d.selected = S.d.selected === b.key ? '' : b.key; renderDashboard(); }
+    return;
+  }
+
+  const el = e.target.closest('[data-act],[data-tab],[data-mode],[data-quick],[data-rquick],[data-dgran],[data-dchart],[data-dquick],[data-dsel],[data-preset],[data-pg],[data-sort]');
   if (!el || el.type === 'checkbox') return;
   const d = el.dataset;
 
@@ -1428,6 +2011,10 @@ document.addEventListener('click', e => {
   if (d.mode) { S.t.mode = d.mode; S.t.page = 1; renderTna(); return; }
   if (d.quick) { setQuick(d.quick); renderPeserta(); return; }
   if (d.rquick) { S.r.quick = d.rquick; S.r.page = 1; renderRealtime(); return; }
+  if (d.dgran) { S.d.gran = d.dgran; S.d.selected = ''; renderDashboard(); return; }
+  if (d.dchart) { S.d.chart = d.dchart; renderDashboard(); return; }
+  if (d.dquick) { setDashQuick(d.dquick); renderDashboard(); return; }
+  if (d.dsel) { S.d.selected = S.d.selected === d.dsel ? '' : d.dsel; renderDashboard(); return; }
   if (d.preset) { S.t.preset = S.t.preset === d.preset ? '' : d.preset; S.t.page = 1; renderTna(); return; }
   if (d.pg) { const s = S[d.scope]; s.page = Math.max(1, +d.pg); d.scope === 'p' ? renderPeserta() : (d.scope === 't' ? renderTna() : renderRealtime()); return; }
   if (d.sort) {
@@ -1476,8 +2063,52 @@ document.addEventListener('click', e => {
       copyText([R_HEAD].concat(rAoa(rows)).map(r => r.join('\t')).join('\n')).then(() => toast(rows.length + ' baris disalin. Tempel ke Excel atau Sheets.'));
       break;
     }
+    case 'd-reset': resetD(); renderDashboard(); break;
+    case 'd-clear-sel': S.d.selected = ''; renderDashboard(); break;
+    case 'd-sortdir': S.d.sortDir = S.d.sortDir === 'desc' ? 'asc' : 'desc'; renderDashboard(); break;
+    case 'd-jump-course': {
+      const c = S.d.agg && S.d.agg.courses[+d.idx];
+      if (!c) break;
+      const b = S.d.agg.selectedBucket;
+      jumpToPesertaFromDash({ course: c.rawName, from: b && b.from, to: b && b.to });
+      break;
+    }
+    case 'd-jump-period': {
+      const b = S.d.agg && S.d.agg.bucketMap.get(d.key);
+      if (b) jumpToPesertaFromDash({ from: b.from, to: b.to });
+      break;
+    }
+    case 'd-jump-baddate': {
+      resetP();
+      S.p.flag = 'baddate';
+      $('#p-flag').value = 'baddate';
+      setTab('peserta');
+      renderPeserta();
+      break;
+    }
   }
 });
+
+document.addEventListener('mousemove', e => {
+  if (S.tab !== 'dashboard') return;
+  const hit = e.target.closest('#d-svg [data-didx]');
+  const tip = $('#d-tip');
+  const wrap = $('#d-chart-wrap');
+  if (!hit || !tip || !wrap || !S.d.agg) { if (tip) tip.classList.add('hidden'); return; }
+  const b = S.d.agg.buckets[+hit.dataset.didx];
+  if (!b) { tip.classList.add('hidden'); return; }
+  const topList = b.courseList.slice(0, 5).map(c =>
+    '<div class="flex items-center justify-between gap-3"><span>' + esc(c.name) + '</span><span class="num font-bold text-blue-300">' + fmtNum(c.count) + '</span></div>'
+  ).join('') + (b.courseList.length > 5 ? '<div class="text-slate-400 mt-0.5">+' + (b.courseList.length - 5) + ' induksi lainnya</div>' : '');
+  tip.innerHTML = '<div class="font-bold text-white border-b border-slate-700 pb-1 mb-1">' + esc(b.label) + ' • <span class="num text-emerald-300">' + fmtNum(b.count) + ' peserta</span></div>' + topList;
+  tip.classList.remove('hidden');
+  const rect = wrap.getBoundingClientRect();
+  const left = Math.min(rect.width - tip.offsetWidth - 8, Math.max(8, e.clientX - rect.left + 12));
+  const top = Math.min(rect.height - tip.offsetHeight - 8, Math.max(8, e.clientY - rect.top - tip.offsetHeight - 8));
+  tip.style.left = left + 'px';
+  tip.style.top = top + 'px';
+});
+document.addEventListener('mouseleave', () => { const tip = $('#d-tip'); if (tip) tip.classList.add('hidden'); }, true);
 
 document.addEventListener('change', e => {
   const t = e.target;
@@ -1486,7 +2117,7 @@ document.addEventListener('change', e => {
   if (t.dataset.act === 't-sel-all') { tFiltered().forEach(r => toggleSel('t', r.id, t.checked)); renderTna(); return; }
   if (t.dataset.act === 'r-sel-all') { rFiltered().forEach(r => toggleSel('r', r.idUjian, t.checked)); renderRealtime(); return; }
   if (t.dataset.per) { const s = S[t.dataset.per]; s.per = +t.value; s.page = 1; t.dataset.per === 'p' ? renderPeserta() : (t.dataset.per === 't' ? renderTna() : renderRealtime()); return; }
-  const pmap = { 'p-company': 'company', 'p-trainer': 'trainer', 'p-course': 'course', 'p-flag': 'flag', 'p-from': 'from', 'p-to': 'to' };
+  const pmap = { 'p-company': 'company', 'p-trainer': 'trainer', 'p-course': 'course', 'p-source': 'source', 'p-flag': 'flag', 'p-from': 'from', 'p-to': 'to' };
   if (pmap[t.id]) {
     S.p[pmap[t.id]] = t.value; S.p.page = 1;
     if (t.id === 'p-from' || t.id === 'p-to') S.p.quick = 'custom';
@@ -1499,6 +2130,13 @@ document.addEventListener('change', e => {
   if (t.id === 'r-company') { S.r.company = t.value; S.r.page = 1; renderRealtime(); return; }
   if (t.id === 'r-from' || t.id === 'r-to') {
     S.r.from = $('#r-from').value; S.r.to = $('#r-to').value; S.r.page = 1; renderRealtime(); return;
+  }
+  if (t.id === 'd-dedup') { S.d.dedup = t.checked; renderDashboard(); return; }
+  const dmap = { 'd-source': 'source', 'd-company': 'company', 'd-course': 'course', 'd-from': 'from', 'd-to': 'to' };
+  if (dmap[t.id]) {
+    S.d[dmap[t.id]] = t.value; S.d.selected = '';
+    if (t.id === 'd-from' || t.id === 'd-to') S.d.quick = 'custom';
+    renderDashboard(); return;
   }
   if (t.id === 'f-tnik') autofillTna(t.form);
   if (t.id === 'f-nik') autofillPeserta(t.form);
@@ -1526,11 +2164,11 @@ document.addEventListener('submit', e => {
   else if (f.id === 'f-tna') submitTna(f);
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#modal-root').firstChild && !document.querySelector('[data-cf]')) closeModal(); });
-window.addEventListener('hashchange', () => { const h = location.hash.replace('#', ''); setTab(['tna', 'realtime'].includes(h) ? h : 'peserta', false); });
+window.addEventListener('hashchange', () => { const h = location.hash.replace('#', ''); setTab(['tna', 'realtime', 'dashboard'].includes(h) ? h : 'peserta', false); });
 
 /* ---------- mulai ---------- */
 const initHash = location.hash.replace('#', '');
-S.tab = ['tna', 'realtime'].includes(initHash) ? initHash : 'peserta';
+S.tab = ['tna', 'realtime', 'dashboard'].includes(initHash) ? initHash : 'peserta';
 renderAll();
 // API_URL sudah diatur & tidak perlu PIN — langsung muat data
 load();
