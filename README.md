@@ -2,9 +2,9 @@
 
 Halaman web (GitHub Pages) yang membaca dan menulis langsung ke Google Sheets lewat Google Apps Script.
 
-- **Data Induksi Karyawan Site PANI GOLD MINE (baca)**: sheet `INDUKSI AREA SPECIFIC` (termasuk hasil rumus)
+- **Induksi Karyawan (baca)**: sheet `INDUKSI AREA SPECIFIC` (termasuk hasil rumus)
 - **Data Peserta Manual (tambah/edit/hapus)**: sheet `[STATIS] Data Manual`
-- **Training Need Analysis (TNA)**: sheet `TNA` (dibuat otomatis)
+- **Training Need Analysis (TNA) (baca)**: sheet `[SUMBER] TNA` (`ID Karyawan`, `Nama`, `Jabatan`, `Level`, `Departemen`, `Section`, `Pelatihan Mandatory`, `Status`, `Keterangan`)
 
 Isi folder: `index.html` (tampilan), `Code.gs` (backend).
 
