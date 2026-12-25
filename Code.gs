@@ -7,7 +7,9 @@
  *  - Sheet tulis peserta : "[STATIS] Data Manual" (target Tambah/Edit/Hapus manual)
  *      Timestamp_Submit | ID_Karyawan | Nama_Karyawan | Company |
  *      Nama_Trainer | Tanggal_Training | Nama Pelatihan | Sumber Data
- *  - Sheet TNA           : "TNA" (dibuat otomatis jika belum ada)
+ *  - Sheet TNA (baca)    : "[SUMBER] TNA" (read-only, monitoring sudah/belum training)
+ *      ID Karyawan | Nama | Jabatan | Level | Departemen | Section |
+ *      Pelatihan Mandatory | Status | Keterangan
  *
  * CARA PAKAI (ringkas, detail ada di README):
  *  1. Jalankan fungsi setup() sekali -> setujui izin akses.
@@ -23,7 +25,7 @@ const CONFIG = {
 
   SHEET_PESERTA: 'INDUKSI AREA SPECIFIC',
   SHEET_PESERTA_MANUAL: '[STATIS] Data Manual',
-  SHEET_TNA: 'TNA',
+  SHEET_TNA: '[SUMBER] TNA',
   SHEET_REALTIME: 'REAL TIME DATA',
 
   // Bebas akses: PIN dan password dinonaktifkan
@@ -45,22 +47,15 @@ const PESERTA_FIELDS = [
 ];
 
 const TNA_FIELDS = [
-  { key: 'id',          header: 'ID_TNA',                alias: ['idtna', 'id'] },
-  { key: 'timestamp',   header: 'Timestamp',             alias: ['timestamp'] },
-  { key: 'nik',         header: 'NIK',                   alias: ['nik', 'idkaryawan'] },
-  { key: 'nama',        header: 'Nama_Karyawan',         alias: ['namakaryawan', 'nama'] },
-  { key: 'dept',        header: 'Departemen',            alias: ['departemen', 'unitkerja'] },
-  { key: 'jabatan',     header: 'Jabatan',               alias: ['jabatan', 'role'] },
-  { key: 'level',       header: 'Level_Saat_Ini',        alias: ['levelsaatini', 'level'] },
-  { key: 'target',      header: 'Level_Target',          alias: ['leveltarget', 'target'] },
-  { key: 'gap',         header: 'Gap',                   alias: ['gap'] },
-  { key: 'rekomendasi', header: 'Rekomendasi_Pelatihan', alias: ['rekomendasipelatihan', 'rekomendasi'] },
-  { key: 'prioritas',   header: 'Prioritas',             alias: ['prioritas'] },
-  { key: 'status',      header: 'Status',                alias: ['status'] },
-  { key: 'metode',      header: 'Metode_Evaluasi',       alias: ['metodeevaluasi', 'metode'] },
-  { key: 'format',      header: 'Format_Pelatihan',      alias: ['formatpelatihan', 'format'] },
-  { key: 'estimasi',    header: 'Estimasi_Investasi',    alias: ['estimasiinvestasi', 'estimasi'] },
-  { key: 'updated',     header: 'Diperbarui',            alias: ['diperbarui'] }
+  { key: 'nik',        header: 'ID Karyawan',         alias: ['idkaryawan', 'nik', 'idpeserta', 'id'] },
+  { key: 'nama',       header: 'Nama',                alias: ['nama', 'namakaryawan', 'namapeserta'] },
+  { key: 'jabatan',    header: 'Jabatan',             alias: ['jabatan', 'role', 'posisi', 'position'] },
+  { key: 'level',      header: 'Level',               alias: ['level', 'grade', 'golongan', 'leveljabatan'] },
+  { key: 'dept',       header: 'Departemen',          alias: ['departemen', 'department', 'dept', 'unitkerja'] },
+  { key: 'section',    header: 'Section',             alias: ['section', 'seksi', 'bagian', 'divisi'] },
+  { key: 'pelatihan',  header: 'Pelatihan Mandatory', alias: ['pelatihanmandatory', 'mandatorytraining', 'pelatihan', 'namapelatihan', 'training', 'rekomendasipelatihan', 'modul'] },
+  { key: 'status',     header: 'Status',              alias: ['status', 'statustraining', 'statuspelatihan', 'kehadiran'] },
+  { key: 'keterangan', header: 'Keterangan',          alias: ['keterangan', 'catatan', 'notes', 'note', 'remarks', 'remark'] }
 ];
 
 const REALTIME_FIELDS = [
@@ -86,9 +81,6 @@ const REALTIME_FIELDS = [
   { key: 'jenisTes',      header: 'Jenis_Tes',              alias: ['jenistes'] },
   { key: 'company',       header: 'Company',                alias: ['company', 'perusahaan'] }
 ];
-
-const PRIORITAS = ['Tinggi', 'Sedang', 'Rutin'];
-const STATUS = ['Tertunda', 'Disetujui', 'Ditolak'];
 
 /* ============================================================
  *  Titik masuk Web App
@@ -140,15 +132,17 @@ function route_(req) {
       };
 
     case 'realtime.list':  return { realtime: readRealtime_().rows };
+    case 'tna.list':       return { tna: readTna_().rows };
 
     case 'peserta.add':    addPeserta_(req.data);    return { peserta: readPeserta_().rows };
     case 'peserta.update': updatePeserta_(req.data); return { peserta: readPeserta_().rows };
     case 'peserta.delete': deletePeserta_(req.data); return { peserta: readPeserta_().rows };
 
-    case 'tna.add':    addTna_(req.data);    return { tna: readTna_().rows };
-    case 'tna.update': updateTna_(req.data); return { tna: readTna_().rows };
-    case 'tna.status': setTnaStatus_(req.data); return { tna: readTna_().rows };
-    case 'tna.delete': deleteTna_(req.data); return { tna: readTna_().rows };
+    case 'tna.add':
+    case 'tna.update':
+    case 'tna.status':
+    case 'tna.delete':
+      fail_('Sheet "' + CONFIG.SHEET_TNA + '" bersifat baca-saja (read-only). Ubah data langsung di spreadsheet.');
 
     default:
       fail_('Aksi tidak dikenal: ' + req.action);
@@ -159,15 +153,15 @@ function route_(req) {
  *  Setup & diagnosa (jalankan manual dari editor Apps Script)
  * ============================================================ */
 
-/** Jalankan sekali: meminta izin akses + membuat sheet TNA bila belum ada. */
+/** Jalankan sekali: meminta izin akses + memverifikasi sheet yang dibutuhkan. */
 function setup() {
   getSheet_(CONFIG.SHEET_PESERTA);
   getSheet_(CONFIG.SHEET_PESERTA_MANUAL);
-  getTnaSheet_();
-  Logger.log('OK. Sheet peserta, data manual & TNA siap. Lanjut: Deploy > New deployment > Web app.');
+  getSheet_(CONFIG.SHEET_TNA);
+  Logger.log('OK. Sheet peserta, data manual & [SUMBER] TNA siap. Lanjut: Deploy > New deployment > Web app.');
 }
 
-/** Cek bagaimana data peserta terbaca (lihat di View > Logs). */
+/** Cek bagaimana data peserta & TNA terbaca (lihat di View > Logs). */
 function diagnosa() {
   const p = readPeserta_();
   const editableCount = p.rows.filter(function (r) { return r.editable; }).length;
@@ -183,7 +177,15 @@ function diagnosa() {
   const m = readPesertaSheet_(CONFIG.SHEET_PESERTA_MANUAL, true);
   Logger.log('Baris manual terbaca  : ' + m.rows.length);
   const t = readTna_();
-  Logger.log('Baris TNA terbaca     : ' + t.rows.length);
+  const byStatus = {};
+  t.rows.forEach(function (r) {
+    const k = r.status || '(Kosong)';
+    byStatus[k] = (byStatus[k] || 0) + 1;
+  });
+  Logger.log('Baris TNA terbaca     : ' + t.rows.length + ' (sheet ada: ' + t.exists + ')');
+  Logger.log('Kolom TNA terdeteksi  : ' + JSON.stringify(t.map));
+  Logger.log('Rincian Status TNA    : ' + JSON.stringify(byStatus));
+  Logger.log('Contoh 3 baris TNA    : ' + JSON.stringify(t.rows.slice(0, 3)));
 }
 
 /* ============================================================
@@ -402,144 +404,57 @@ function checkManualRow_(p, ctx) {
 }
 
 /* ============================================================
- *  TNA
+ *  TNA ([SUMBER] TNA — baca-saja / monitoring)
  * ============================================================ */
 
-function getTnaSheet_() {
-  const ss = ss_();
-  let sh = ss.getSheetByName(CONFIG.SHEET_TNA);
-  if (!sh) {
-    sh = ss.insertSheet(CONFIG.SHEET_TNA);
-    const headers = TNA_FIELDS.map(function (f) { return f.header; });
-    sh.getRange(1, 1, 1, headers.length).setValues([headers])
-      .setFontWeight('bold').setBackground('#f1f5f9');
-    sh.setFrozenRows(1);
-  }
-  return sh;
-}
-
 function readTna_() {
-  const sh = getTnaSheet_();
+  const sh = ss_().getSheetByName(CONFIG.SHEET_TNA);
+  if (!sh) return { exists: false, sh: null, map: {}, rows: [], lastCol: 0, lastRow: 0 };
+
   const lastRow = sh.getLastRow();
   const lastCol = Math.max(sh.getLastColumn(), 1);
-  if (lastRow < 2) return { sh: sh, map: {}, rows: [], lastCol: lastCol, lastRow: lastRow };
+  if (lastRow < 2) return { exists: true, sh: sh, map: {}, rows: [], lastCol: lastCol, lastRow: lastRow };
 
-  // Optimasi: baca semua baris sekaligus dalam 1 panggilan getValues()
+  // Optimasi: baca seluruh baris (termasuk hasil rumus) dalam 1 panggilan getValues()
   const data = sh.getRange(1, 1, lastRow, lastCol).getValues();
   const head = data[0];
   const map = mapHeaders_(head, TNA_FIELDS);
-  requireCols_(map, ['id', 'nik', 'nama'], CONFIG.SHEET_TNA);
+  requireCols_(map, ['nama'], CONFIG.SHEET_TNA);
 
   const tz = tz_();
+  const fmtYmd = makeDateYmdFormatter_(tz);
+  const iNik = map.nik, iNama = map.nama, iJab = map.jabatan, iLvl = map.level;
+  const iDept = map.dept, iSec = map.section, iPel = map.pelatihan, iSt = map.status, iKet = map.keterangan;
+
+  const cellText = function (val) {
+    if (val == null || val === '') return '';
+    if (val instanceof Date) return isNaN(val) ? '' : fmtDateDmy_(val, fmtYmd);
+    return String(val).trim();
+  };
+
   const rows = [];
   for (let i = 1; i < data.length; i++) {
     const v = data[i];
-    const g = function (k) { return map[k] >= 0 ? v[map[k]] : ''; };
-    const id = String(g('id') || '').trim();
-    if (!id) continue;
+    const nik = iNik >= 0 ? cellText(v[iNik]) : '';
+    const nama = iNama >= 0 ? cellText(v[iNama]) : '';
+    const pelatihan = iPel >= 0 ? cellText(v[iPel]) : '';
+    if (!nik && !nama && !pelatihan) continue;
+
     rows.push({
+      id: 'TNA-' + (i + 1),
       row: i + 1,
-      id: id,
-      timestamp: formatStamp_(g('timestamp'), '', tz),
-      nik: String(g('nik') || '').trim(),
-      nama: String(g('nama') || '').trim(),
-      dept: String(g('dept') || '').trim(),
-      jabatan: String(g('jabatan') || '').trim(),
-      level: toNum_(g('level')),
-      target: toNum_(g('target')),
-      gap: toNum_(g('gap')),
-      rekomendasi: String(g('rekomendasi') || '').trim(),
-      prioritas: String(g('prioritas') || '').trim() || 'Sedang',
-      status: String(g('status') || '').trim() || 'Tertunda',
-      metode: String(g('metode') || '').trim(),
-      format: String(g('format') || '').trim(),
-      estimasi: toNum_(g('estimasi')),
-      updated: formatStamp_(g('updated'), '', tz)
+      nik: nik,
+      nama: nama,
+      jabatan: iJab >= 0 ? cellText(v[iJab]) : '',
+      level: iLvl >= 0 ? cellText(v[iLvl]) : '',
+      dept: iDept >= 0 ? cellText(v[iDept]) : '',
+      section: iSec >= 0 ? cellText(v[iSec]) : '',
+      pelatihan: pelatihan,
+      status: iSt >= 0 ? cellText(v[iSt]) : '',
+      keterangan: iKet >= 0 ? cellText(v[iKet]) : ''
     });
   }
-  return { sh: sh, map: map, rows: rows, lastCol: lastCol, lastRow: lastRow };
-}
-
-function addTna_(p) {
-  const c = validateTna_(p);
-  const ctx = readTna_();
-  const width = Math.max(ctx.lastCol, maxIdx_(ctx.map) + 1);
-  const row = new Array(width).fill('');
-  const now = new Date();
-
-  put_(row, ctx.map, 'id', 'TNA-' + Utilities.getUuid().replace(/-/g, '').slice(0, 8).toUpperCase());
-  put_(row, ctx.map, 'timestamp', now);
-  fillTna_(row, ctx.map, c);
-  put_(row, ctx.map, 'updated', now);
-
-  const target = Math.max(ctx.sh.getLastRow(), 1) + 1;
-  const range = ctx.sh.getRange(target, 1, 1, width);
-  range.setNumberFormats([textFormats_(width, ctx.map, ['nik', 'nama', 'dept', 'jabatan', 'rekomendasi', 'prioritas', 'status', 'metode', 'format'], ctx.map.timestamp, 'yyyy-mm-dd hh:mm:ss', ctx.map.updated)]);
-  range.setValues([row]);
-}
-
-function updateTna_(p) {
-  const c = validateTna_(p);
-  const ctx = readTna_();
-  const rec = ctx.rows.filter(function (r) { return r.id === String(p.id || ''); })[0];
-  if (!rec) fail_('Data TNA tidak ditemukan. Muat ulang data.', 'STALE');
-
-  const range = ctx.sh.getRange(rec.row, 1, 1, ctx.lastCol);
-  const row = range.getValues()[0];
-  fillTna_(row, ctx.map, c);
-  put_(row, ctx.map, 'updated', new Date());
-  range.setValues([row]);
-}
-
-function setTnaStatus_(p) {
-  const status = clean_(p && p.status);
-  if (STATUS.indexOf(status) < 0) fail_('Status tidak valid.');
-  const ctx = readTna_();
-  const rec = ctx.rows.filter(function (r) { return r.id === String(p.id || ''); })[0];
-  if (!rec) fail_('Data TNA tidak ditemukan. Muat ulang data.', 'STALE');
-  ctx.sh.getRange(rec.row, ctx.map.status + 1).setValue(status);
-  if (ctx.map.updated >= 0) ctx.sh.getRange(rec.row, ctx.map.updated + 1).setValue(new Date());
-}
-
-function deleteTna_(p) {
-  const ctx = readTna_();
-  const rec = ctx.rows.filter(function (r) { return r.id === String(p && p.id || ''); })[0];
-  if (!rec) fail_('Data TNA tidak ditemukan. Muat ulang data.', 'STALE');
-  ctx.sh.deleteRow(rec.row);
-}
-
-function validateTna_(p) {
-  p = p || {};
-  const c = {
-    nik: clean_(p.nik),
-    nama: clean_(p.nama),
-    dept: clean_(p.dept),
-    jabatan: clean_(p.jabatan),
-    level: Math.round(Number(p.level)),
-    target: Math.round(Number(p.target)),
-    rekomendasi: clean_(p.rekomendasi),
-    prioritas: clean_(p.prioritas) || 'Sedang',
-    status: clean_(p.status) || 'Tertunda',
-    metode: clean_(p.metode),
-    format: clean_(p.format),
-    estimasi: Math.max(0, Number(p.estimasi) || 0)
-  };
-  if (!c.nik) fail_('NIK / ID karyawan wajib diisi.');
-  if (!c.nama) fail_('Nama karyawan wajib diisi.');
-  if (!c.rekomendasi) fail_('Rekomendasi pelatihan wajib diisi.');
-  if (!(c.level >= 1 && c.level <= 5)) fail_('Level saat ini harus 1 sampai 5.');
-  if (!(c.target >= 1 && c.target <= 5)) fail_('Level target harus 1 sampai 5.');
-  if (PRIORITAS.indexOf(c.prioritas) < 0) fail_('Prioritas tidak valid.');
-  if (STATUS.indexOf(c.status) < 0) fail_('Status tidak valid.');
-  c.gap = Math.min(0, c.level - c.target);
-  return c;
-}
-
-function fillTna_(row, map, c) {
-  ['nik', 'nama', 'dept', 'jabatan', 'level', 'target', 'gap', 'rekomendasi',
-   'prioritas', 'status', 'metode', 'format', 'estimasi'].forEach(function (k) {
-    put_(row, map, k, c[k]);
-  });
+  return { exists: true, sh: sh, map: map, rows: rows, lastCol: lastCol, lastRow: lastRow };
 }
 
 /* ============================================================
