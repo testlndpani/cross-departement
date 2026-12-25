@@ -312,6 +312,7 @@
               <option value="noid">ID kosong</option>
               <option value="nocompany">Perusahaan kosong</option>
               <option value="baddate">Tanggal salah</option>
+              <option value="future">Tanggal masa depan</option>
             </select>
           </div>
           <div id="p-bulk" class="hidden flex items-center gap-1.5">
@@ -889,11 +890,13 @@
           r._k = (r.nik || r.nama).toLowerCase() + '|' + r.tanggal + '|' + (r.trainer || '').toLowerCase();
           cnt.set(r._k, (cnt.get(r._k) || 0) + 1);
         });
+        const today = todayIso();
         S.peserta.forEach(r => {
           r._dup = cnt.get(r._k) > 1;
           r._noid = !r.nik;
           r._nocomp = !r.company;
           r._baddate = !r.tanggal;
+          r._future = !!(r.tanggal && r.tanggal > today);
           r._year = (r.tanggal && r.tanggal.length >= 7) ? r.tanggal.slice(0, 4) : '';
           r._month = (r.tanggal && r.tanggal.length >= 7) ? (+r.tanggal.slice(5, 7) || 0) : 0;
           r._ym = (r._year && r._month) ? (r._year + '-' + pad2(r._month)) : '';
@@ -1330,7 +1333,18 @@
         }
         return dir === 'asc' ? r : -r;
       }
+      function cmpDateDesc(a, b, today) {
+        const t = today || todayIso();
+        const rank = d => !d ? 2 : (d > t ? 1 : 0);
+        const ra = rank(a), rb = rank(b);
+        if (ra !== rb) return ra - rb;
+        return cmp(a, b, 'desc');
+      }
       function sortRows(rows, sort) {
+        if (sort.key === 'tanggal' && sort.dir === 'desc') {
+          const today = todayIso();
+          return rows.slice().sort((x, y) => cmpDateDesc(x.tanggal, y.tanggal, today));
+        }
         return rows.slice().sort((x, y) => cmp(x[sort.key], y[sort.key], sort.dir));
       }
       function sortHead(scope, cols, sort) {
@@ -1418,6 +1432,7 @@
           if (f.flag === 'noid' && !r._noid) return false;
           if (f.flag === 'nocompany' && !r._nocomp) return false;
           if (f.flag === 'baddate' && !r._baddate) return false;
+          if (f.flag === 'future' && !r._future) return false;
           return true;
         });
         return sortRows(rows, f.sort);
@@ -1468,7 +1483,7 @@
             '<td class="' + TD + ' text-slate-600" data-copy="' + esc(r.company || '') + '" title="Klik untuk menyalin">' + (esc(r.company) || '<span class="text-slate-300">—</span>') + '</td>' +
             '<td class="' + TD + ' text-slate-800" data-copy="' + esc(r.pelatihan || '') + '" title="Klik untuk menyalin">' + (esc(r.pelatihan) ? '<span class="inline-flex items-center px-1.5 py-0.5 bg-slate-100 border border-slate-200 text-slate-700 font-medium text-[11px]">' + esc(r.pelatihan) + '</span>' : '<span class="text-slate-300">—</span>') + '</td>' +
             '<td class="' + TD + ' text-slate-600" data-copy="' + esc(r.trainer || '') + '" title="Klik untuk menyalin">' + (esc(r.trainer) || '<span class="text-slate-300">—</span>') + '</td>' +
-            '<td class="' + TD + ' num text-slate-700 font-medium" data-copy="' + esc(tgl) + '" title="Klik untuk menyalin">' + (r.tanggal ? fmtDate(r.tanggal) : (r.tanggalRaw ? '<span class="' + B_WARN + '" title="Format tanggal di sheet tidak terbaca">' + esc(r.tanggalRaw) + '</span>' : '<span class="text-slate-300">—</span>')) + '</td>' +
+            '<td class="' + TD + ' num text-slate-700 font-medium" data-copy="' + esc(tgl) + '" title="Klik untuk menyalin">' + (r.tanggal ? (r._future ? '<span class="' + B_WARN + '" title="Tanggal melebihi hari ini (kemungkinan salah ketik tahun di sheet sumber)">' + fmtDate(r.tanggal) + '</span>' : fmtDate(r.tanggal)) : (r.tanggalRaw ? '<span class="' + B_WARN + '" title="Format tanggal di sheet tidak terbaca">' + esc(r.tanggalRaw) + '</span>' : '<span class="text-slate-300">—</span>')) + '</td>' +
             '<td class="' + TD + '" data-copy="' + esc(r.sumber || '') + '" title="Klik untuk menyalin">' + (esc(r.sumber) ? '<span class="inline-flex items-center px-1.5 py-0.5 border font-medium text-[10px] ' + srcCls + '">' + esc(r.sumber) + '</span>' : '<span class="text-slate-300">—</span>') + '</td>' +
             '<td class="px-2 text-center whitespace-nowrap w-24 py-1.5"><div class="inline-flex items-center gap-1">' +
             '<button type="button" data-act="p-view" data-key="' + r.row + '" class="px-2 py-0.5 text-[11px] font-semibold border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-600 hover:text-white transition-colors" title="Lihat detail">Lihat</button>' +
@@ -2951,23 +2966,23 @@
       }
       function openPesertaView(rec) {
         const tn = tnaOf(rec.nik, rec.nama);
-        const flags = (rec._dup ? '<span class="' + B_WARN + '">DUPLIKAT</span> ' : '') + (rec._noid ? '<span class="' + B_NEU + '">ID KOSONG</span> ' : '') + (rec._nocomp ? '<span class="' + B_NEU + '">PERUSAHAAN KOSONG</span>' : '');
+        const flags = (rec._dup ? '<span class="' + B_WARN + '">DUPLIKAT</span> ' : '') + (rec._future ? '<span class="' + B_WARN + '">TANGGAL MASA DEPAN</span> ' : '') + (rec._noid ? '<span class="' + B_NEU + '">ID KOSONG</span> ' : '') + (rec._nocomp ? '<span class="' + B_NEU + '">PERUSAHAAN KOSONG</span>' : '');
         openModal(mHead(rec.nama, esc(rec.nik) || 'ID karyawan kosong') +
-          '<div class="p-4 flex flex-col gap-3"><div class="grid grid-cols-1 sm:grid-cols-2 gap-2">' +
+          '<div class="p-5 flex flex-col gap-4"><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">' +
           kv('Perusahaan', esc(rec.company)) + kv('Nama pelatihan', esc(rec.pelatihan)) + kv('Nama trainer', esc(rec.trainer)) +
           kv('Tanggal training', rec.tanggal ? fmtDate(rec.tanggal) : esc(rec.tanggalRaw), true) + kv('Sumber data', esc(rec.sumber)) + kv('Baris di sheet', String(rec.row), true) + '</div>' +
           (flags ? '<div class="flex flex-wrap gap-1.5">' + flags + '</div>' : '') +
-          '<div><div class="font-semibold text-slate-600 mb-1.5">Pelatihan mandatory TNA terkait (' + tn.length + ')</div>' +
-          (tn.length ? '<div class="border border-slate-200 divide-y divide-slate-200 max-h-44 overflow-y-auto">' + tn.map(t =>
-            '<div class="px-2.5 py-1.5 flex items-center justify-between gap-2"><span class="min-w-0 truncate">' + (esc(t.pelatihan) || '<span class="text-slate-400">—</span>') + '</span><span class="flex items-center gap-1.5 shrink-0">' + tnaStatusBadge(t.status) +
-            '<button type="button" data-act="t-view" data-id="' + esc(t.id) + '" class="px-2 h-6 border border-slate-300 bg-white hover:bg-slate-100 text-blue-700 font-medium">Buka</button></span></div>').join('') + '</div>'
-            : '<div class="border border-dashed border-slate-300 px-2.5 py-2 text-slate-500">Belum ada data TNA untuk karyawan ini (dicocokkan lewat ID karyawan atau nama).</div>') + '</div></div>' +
-          '<div class="px-4 py-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">' +
+          '<div><div class="font-semibold text-slate-600 mb-2">Pelatihan mandatory TNA terkait (' + tn.length + ')</div>' +
+          (tn.length ? '<div class="border border-slate-200 divide-y divide-slate-200 max-h-[48vh] overflow-y-auto">' + tn.map(t =>
+            '<div class="px-3 py-2 flex items-center justify-between gap-3 hover:bg-slate-50/70 transition-colors"><span class="min-w-0 truncate">' + (esc(t.pelatihan) || '<span class="text-slate-400">—</span>') + '</span><span class="flex items-center gap-2 shrink-0">' + tnaStatusBadge(t.status) +
+            '<button type="button" data-act="t-view" data-id="' + esc(t.id) + '" class="px-2.5 h-6 border border-slate-300 bg-white hover:bg-slate-100 text-blue-700 font-medium">Buka</button></span></div>').join('') + '</div>'
+            : '<div class="border border-dashed border-slate-300 px-3 py-3 text-slate-500">Belum ada data TNA untuk karyawan ini (dicocokkan lewat ID karyawan atau nama).</div>') + '</div></div>' +
+          '<div class="px-5 py-3.5 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">' +
           '<div class="flex flex-wrap items-center gap-1.5">' +
             '<button type="button" data-act="p-dl-excel-hist" data-key="' + rec.row + '" title="Unduh Excel Training History & TNA karyawan ini (dengan Logo MGR)" class="h-8 px-2.5 border border-emerald-400 bg-emerald-50 hover:bg-emerald-700 hover:text-white text-emerald-800 font-semibold text-xs inline-flex items-center gap-1 transition-colors"><span class="material-symbols-outlined" style="font-size:14px">table_view</span>Excel History</button>' +
             '<button type="button" data-act="p-dl-pdf-hist" data-key="' + rec.row + '" title="Unduh PDF Training History & TNA karyawan ini (dengan Logo MGR)" class="h-8 px-2.5 border border-rose-400 bg-rose-50 hover:bg-rose-700 hover:text-white text-rose-800 font-semibold text-xs inline-flex items-center gap-1 transition-colors"><span class="material-symbols-outlined" style="font-size:14px">picture_as_pdf</span>PDF History</button>' +
           '</div>' +
-          '<div class="flex gap-2">' + btn('Tutup', 'modal-close') + (rec.editable === false ? '' : btn('Edit data', 'p-edit-from-view', 'primary', 'data-key="' + rec.row + '"')) + '</div></div>', 'max-w-xl');
+          '<div class="flex gap-2">' + btn('Tutup', 'modal-close') + (rec.editable === false ? '' : btn('Edit data', 'p-edit-from-view', 'primary', 'data-key="' + rec.row + '"')) + '</div></div>', 'max-w-[960px]');
       }
 
       /* ---------- TNA: detail (read-only) & helper autofill peserta ---------- */
@@ -4597,6 +4612,7 @@
             if (EX.quality === 'noid' && !r._noid) return false;
             if (EX.quality === 'nocompany' && !r._nocomp) return false;
             if (EX.quality === 'baddate' && !r._baddate) return false;
+            if (EX.quality === 'future' && !r._future) return false;
           } else if (src === 'realtime') {
             if (EX.modul && r.modul !== EX.modul) return false;
             if (EX.status && r.status !== EX.status) return false;
@@ -4639,8 +4655,9 @@
       function exSortRows(rows) {
         const key = EX.sortBy;
         const arr = rows.slice();
+        const today = todayIso();
         arr.sort((a, b) => {
-          if (key === 'tanggal-desc') return cmp(a.tanggal, b.tanggal, 'desc') || cmp(a.nama, b.nama, 'asc');
+          if (key === 'tanggal-desc') return cmpDateDesc(a.tanggal, b.tanggal, today) || cmp(a.nama, b.nama, 'asc');
           if (key === 'tanggal-asc') return cmp(a.tanggal, b.tanggal, 'asc') || cmp(a.nama, b.nama, 'asc');
           if (key === 'company-asc') return cmp(a.company, b.company, 'asc') || cmp(a.tanggal, b.tanggal, 'desc') || cmp(a.nama, b.nama, 'asc');
           if (key === 'trainer-asc') return cmp(a.trainer, b.trainer, 'asc') || cmp(a.tanggal, b.tanggal, 'desc') || cmp(a.nama, b.nama, 'asc');
@@ -4878,6 +4895,7 @@
                         '<option value="noid"' + (EX.quality === 'noid' ? ' selected' : '') + '>ID Karyawan Kosong</option>' +
                         '<option value="nocompany"' + (EX.quality === 'nocompany' ? ' selected' : '') + '>Perusahaan Kosong</option>' +
                         '<option value="baddate"' + (EX.quality === 'baddate' ? ' selected' : '') + '>Tanggal Tidak Valid</option>' +
+                        '<option value="future"' + (EX.quality === 'future' ? ' selected' : '') + '>Tanggal Masa Depan</option>' +
                       '</select>'
                     : '<select id="ex-modul" class="h-8 bg-slate-50 border border-slate-300 text-xs"><option value="">Semua Modul</option>' + courses.map(v => '<option value="' + esc(v) + '"' + (EX.modul === v ? ' selected' : '') + '>' + esc(v) + '</option>').join('') + '</select>' +
                       '<select id="ex-status" class="h-8 bg-slate-50 border border-slate-300 text-xs"><option value="">Semua Status</option>' + sources.map(v => '<option value="' + esc(v) + '"' + (EX.status === v ? ' selected' : '') + '>' + esc(v) + '</option>').join('') + '</select>'
